@@ -417,9 +417,10 @@ const bb = document.getElementById('bb'), bbIn = bb.querySelector('.bb-in'), bbP
 const BBW = 800, BBH = 450;
 const players = [0, 1].map((k) => ({ el: bb.querySelector(`.bb-v[data-k="${k}"]`), fr: null, film: -1, state: 'none', since: 0 }));
 let bbFilm = -1, hlFrom = null, hlTo = null, hlT = 0;
-// a player for a film: the one already loading or playing it, or the one not needed now. Each of the two players is an
-// iframe made once and then handed the next film (YouTube's loadVideoById), so a second ride never re-boots a player
-// (repeated embed boots are what browsers and YouTube throttle). The next film starts, hidden, while this one shows.
+// a player for a film: the one already loading or playing it, or the one not needed now. Each film gets a fresh
+// iframe (switching films inside a running player makes YouTube flash its pause sign over the picture). The next film
+// starts, hidden, while this one shows; state is read only from reports naming this film, so news of an old one never
+// counts.
 const ytUrl = (f) => `https://www.youtube-nocookie.com/embed/${f.yt}?autoplay=1&mute=1&playsinline=1&controls=0&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&cc_load_policy=0&enablejsapi=1&start=${f.at || 0}&origin=${encodeURIComponent(location.origin)}`;
 function ensure(film, fresh = false) {
   if (film < 0 || film >= FILM_INFO.length) return null;
@@ -427,36 +428,30 @@ function ensure(film, fresh = false) {
   if (p && !fresh) return p;
   p ||= players.find((q) => q.film !== bbFilm) || players[0];
   const f = FILM_INFO[film], now = performance.now();
-  Object.assign(p, { film, state: 'loading', since: 0, asked: now, nudged: now, began: false }); p.el.classList.remove('on');
-  if (p.fr && p.ready && !fresh) {   // the same iframe, a new film
-    ytCmd(p.fr, 'mute'); ytCmd(p.fr, 'loadVideoById', [{ videoId: f.yt, startSeconds: f.at || 0 }]);
-  } else {
-    p.el.replaceChildren(); p.ready = false;
-    const fr = document.createElement('iframe');
-    fr.src = ytUrl(f); fr.allow = 'autoplay; encrypted-media'; fr.tabIndex = -1;
-    fr.addEventListener('load', () => { ytSend(fr, { event: 'listening', id: p.el.dataset.k, channel: 'widget' }); ytCmd(fr, 'addEventListener', ['onStateChange']); ytCmd(fr, 'addEventListener', ['onError']); });
-    p.fr = fr; p.el.append(fr);
-  }
-  p.fr.title = `${BEATS.find((b) => b.kind === 'poster' && b.i === film)?.title || 'Film'}: trailer`;
-  p.fr.style.width = p.fr.style.height = f.zoom ? `${f.zoom * 100}%` : '';
+  Object.assign(p, { film, state: 'loading', since: 0, asked: now, nudged: now }); p.el.classList.remove('on');
+  p.el.replaceChildren();
+  const fr = document.createElement('iframe');
+  fr.src = ytUrl(f); fr.allow = 'autoplay; encrypted-media'; fr.tabIndex = -1;
+  fr.title = `${BEATS.find((b) => b.kind === 'poster' && b.i === film)?.title || 'Film'}: trailer`;
+  if (f.zoom) fr.style.width = fr.style.height = `${f.zoom * 100}%`;
+  fr.addEventListener('load', () => { ytSend(fr, { event: 'listening', id: p.el.dataset.k, channel: 'widget' }); ytCmd(fr, 'addEventListener', ['onStateChange']); ytCmd(fr, 'addEventListener', ['onError']); });
+  p.fr = fr; p.el.append(fr);
   return p;
 }
 const ytSend = (fr, o) => fr?.contentWindow?.postMessage(JSON.stringify(o), '*');
 const ytCmd = (fr, func, args = []) => ytSend(fr, { event: 'command', func, args });
 addEventListener('message', (e) => {
   if (!/youtube/.test(e.origin)) return;
-  const p = players.find((q) => q.fr && q.fr.contentWindow === e.source); if (!p) return;
+  const p = players.find((q) => q.fr && q.fr.contentWindow === e.source); if (!p || p.film < 0) return;
   let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
-  p.ready = true;
-  const vid = d.info?.videoData?.video_id; if (vid && p.film >= 0 && vid !== FILM_INFO[p.film].yt) return;   // news of the film before
-  const st = d.event === 'onStateChange' ? d.info : d.event === 'infoDelivery' ? d.info?.playerState : d.event === 'onError' ? 'error' : undefined;
-  if (st === 'error') { p.state = 'failed'; p.el.classList.remove('on'); return; }
-  if (st === -1 || st === 3 || st === 5) p.began = true;   // this film's own start-up, so a 1 after it is this film playing
-  if (st === 1 && p.state !== 'playing' && p.began) { p.state = 'playing'; p.since = performance.now(); }
+  if (d.event === 'onError') { p.state = 'failed'; p.el.classList.remove('on'); return; }
+  if (d.event !== 'infoDelivery' || d.info?.playerState === undefined) return;
+  const vid = d.info.videoData?.video_id; if (vid && vid !== FILM_INFO[p.film].yt) return;
+  const st = d.info.playerState;
+  if (st === 1 && p.state !== 'playing') { p.state = 'playing'; p.since = performance.now(); }
   else if ((st === 2 || st === 5 || st === -1) && p.state === 'playing') p.state = 'loading';
 });
-// away from the cinema the players are paused and kept, not torn down
-function stopPlayers() { for (const p of players) { if (p.fr) ytCmd(p.fr, 'pauseVideo'); p.el.classList.remove('on'); p.film = -1; p.state = 'none'; } }
+function stopPlayers() { for (const p of players) { p.el.replaceChildren(); p.el.classList.remove('on'); p.fr = null; p.film = -1; p.state = 'none'; } }
 function showFilm(film) {
   if (film === bbFilm) return;
   bbFilm = film;
@@ -466,10 +461,12 @@ function showFilm(film) {
   ensure(film); ensure(film + 1);
 }
 // each frame: a trailer shows once it has really been playing a moment (past the player's own start-up chrome)
+// YouTube's phone player keeps its pause sign up for the first ~3 s of autoplay; a touch screen waits it out
+const SHOW_AFTER = matchMedia('(pointer: coarse)').matches ? 4200 : 1500;
 function liveStep() {
   const now = performance.now();
   for (const p of players) {
-    p.el.classList.toggle('on', p.film === bbFilm && p.state === 'playing' && now - p.since > 1500);
+    p.el.classList.toggle('on', p.film === bbFilm && p.state === 'playing' && now - p.since > SHOW_AFTER);
     if (p.film < 0 || p.state === 'playing' || p.state === 'failed' || !p.fr) continue;
     // a film that should be running but is not (a browser that holds back hidden video, a slow start): ask it to play;
     // the one on the billboard that still has not started after 9 s gets a fresh player, once
@@ -497,7 +494,7 @@ function cinemaStep(r, off) {
   const isPoster = BEATS[r].kind === 'poster' && off < 0.62 && !R.mapping, here = (isPoster || (r === CINEMA && off < 0.6)) && !R.seek;
   const near = R.beta > CINEMA - 1.3 && R.beta < LAST - 0.4;
   if (near && R.beta < CINEMA + 0.6 && !players.some((p) => p.film === 0) && bbFilm < 0) ensure(0);   // the first trailer starts warming up as the train comes in
-  if (!near && players.some((p) => p.film >= 0)) { stopPlayers(); bbFilm = -1; }
+  if (!near && players.some((p) => p.fr)) { stopPlayers(); bbFilm = -1; }
   if (!card || !here) { if (bb.classList.contains('on')) { bb.classList.remove('on'); hl.classList.remove('on'); bbFilm = -1; } return; }
   liveStep();
   const B = sc.board, q = quad(card, [[B.x0, B.y1], [B.x1, B.y1], [B.x1, B.y0], [B.x0, B.y0]]);
