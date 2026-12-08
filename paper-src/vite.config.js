@@ -10,9 +10,19 @@ const home = () => ({
   apply: 'build',
   closeBundle() {
     const out = path.resolve(__dirname, '../paper');
-    fs.copyFileSync(path.join(out, 'index.html'), path.resolve(__dirname, '../index.html'));
+    // the world's code and the fonts its boards are lettered in start downloading with the page, not after its script
+    // has run: on a slow connection that is a second or more before the building can start
+    const files = fs.readdirSync(path.join(out, 'assets'));
+    const scene = files.find((f) => /^scene-.*\.js$/.test(f));
+    const fonts = files.filter((f) => /\.woff2$/.test(f));
+    const early = [
+      ...(scene ? [`<link rel="modulepreload" href="/paper/assets/${scene}">`] : []),
+      ...fonts.map((f) => `<link rel="preload" as="font" type="font/woff2" href="/paper/assets/${f}" crossorigin>`),
+    ].map((l) => `  ${l}\n`).join('');
+    const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8').replace('</head>', `${early}</head>`);
+    fs.writeFileSync(path.resolve(__dirname, '../index.html'), html);
     fs.writeFileSync(path.join(out, 'index.html'), `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Nandini · a paper railway</title>
+<html lang="en"><head><meta charset="utf-8"><title>Nandini Mishra</title>
 <link rel="canonical" href="https://hi-nandini.github.io/">
 <meta http-equiv="refresh" content="0; url=/">
 <script>location.replace('/' + location.search + location.hash)</script>

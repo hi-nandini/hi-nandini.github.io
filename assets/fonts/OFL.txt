@@ -4,7 +4,10 @@ Copyright (c) 2012 by Brian J. Bonislawsky DBA Astigmatic (AOETI), with Reserved
 Alegreya (variable, upright and italic)
 Copyright 2011 The Alegreya Project Authors (https://github.com/huertatipografica/Alegreya).
 
-Both fonts are licensed under the SIL Open Font License, Version 1.1.
+Tiro Devanagari Hindi (only the Devanagari letters these pages use)
+Copyright 2004-2022 Tiro Typeworks Ltd (https://github.com/TiroTypeworks/Indic).
+
+All three fonts are licensed under the SIL Open Font License, Version 1.1.
 
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007

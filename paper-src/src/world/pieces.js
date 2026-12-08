@@ -18,10 +18,15 @@ export async function makePieces(H, { res = 1, tick = async () => {} } = {}) {
   const paper = H.paper;
   let seedN = 9000;
   /** print once: the materials of a card cut to pts (front, sides, back). folds: edges with no cut rim. */
-  const print = (pts, paint, { folds = ['bottom'], back = 'kraft', r = 1, glow = 0.35 } = {}) => {
-    const m = makeCard(pts, { paint, paper, seed: seedN++, thickness: 0.08, edgeWidth: 0.08, pxPerUnit: 40 * res * r, effects: 1, back, folds, glow });
+  const printNow = (pts, paint, { folds = ['bottom'], back = 'kraft', r = 1, glow = 0.35 } = {}, seed = seedN++) => {
+    const m = makeCard(pts, { paint, paper, seed, thickness: 0.08, edgeWidth: 0.08, pxPerUnit: 40 * res * r, effects: 1, back, folds, glow });
     return m.material;
   };
+  // inside variants(): a variant's print is made the first time a piece uses it (most variants dress the scenery that
+  // grows after the ride has started, so the start never waits for them); its seed is fixed now, so it prints the same
+  let lazy = false;
+  const print = (pts, paint, o = {}) => { const seed = seedN++; return lazy ? { later: () => printNow(pts, paint, o, seed) } : printNow(pts, paint, o, seed); };
+  const lazyMats = (v) => { if (v?.mats?.later) { const f = v.mats.later; let m = null; Object.defineProperty(v, 'mats', { get: () => (m ??= f()), enumerable: true }); } return v; };
   const glowOf = (mats) => (v) => { if (mats[0].emissiveMap) mats[0].emissiveIntensity = v; };
   /** a card stamped from printed materials */
   const stamp = (pts, mats, { thickness = 0.08 } = {}) => {
@@ -32,7 +37,11 @@ export async function makePieces(H, { res = 1, tick = async () => {} } = {}) {
 
   // ---- kinds printed once per variant ----------------------------------------------------------------------------
   const rnd = P2.rng(77), between = (a, b) => a + rnd() * (b - a);
-  const variants = async (n, make) => { const out = []; for (let i = 0; i < n; i++) { out.push(make(i)); await tick(); } return out; };
+  const variants = async (n, make) => {
+    const out = []; lazy = true;
+    try { for (let i = 0; i < n; i++) { const v = make(i); out.push(Array.isArray(v) ? v.map(lazyMats) : lazyMats(v)); } } finally { lazy = false; }
+    await tick(); return out;
+  };
 
   // orchard trees (crosses): crown on a stub trunk; fruit, pears, blossom
   const treeV = await variants(7, (i) => {

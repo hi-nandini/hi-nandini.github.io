@@ -4,6 +4,10 @@ Copyright 2019 The Big Shoulders Project Authors (https://github.com/xotypeco/bi
 Zilla Slab
 Copyright 2017, The Mozilla Foundation (https://github.com/typotheque/zilla-slab)
 
-Both fonts are licensed under the SIL Open Font License, Version 1.1.
+Tiro Devanagari Hindi
+Copyright 2004-2022 Tiro Typeworks Ltd (https://github.com/TiroTypeworks/Indic)
+
+All three fonts are licensed under the SIL Open Font License, Version 1.1.
 https://openfontlicense.org/open-font-license-official-text/
-The files here are latin subsets converted to WOFF2.
+The files here are subsets converted to WOFF2: latin for Big Shoulders and Zilla Slab, and for Tiro Devanagari Hindi
+only the Devanagari letters this page uses.

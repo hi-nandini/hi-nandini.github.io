@@ -14,7 +14,10 @@ import { RideSound } from './ride-sound.js';
 const Q = new URLSearchParams(location.search);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const small = Math.min(innerWidth, innerHeight) < 700 || matchMedia('(pointer: coarse)').matches;
-const quality = Q.get('q') || (small ? 'low' : 'high');
+// a phone with little memory or few cores (most budget Android phones) builds a lighter world: coarser prints, smaller
+// shadows, fewer pixels per frame; it looks much the same on its screen and starts in about two thirds of the time
+const weak = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+const quality = Q.get('q') || (small ? (weak ? 'lite' : 'low') : 'high');
 const stage = document.getElementById('stage');
 const status = document.getElementById('status');
 document.getElementById('film')?.remove();   // her ride starts standing at her own station: the still is that moment
@@ -183,12 +186,32 @@ let nextRaise = 0, endT = 0, revealed = false, lastCh = -1, lastTravel = null;
 const blocked = () => sheet.open || viewer.open || document.hidden || !live;
 // the boards past the first stops are painted after the ride starts, one at a time in the browser's idle moments,
 // nearest the train (or a jump's goal) first; each is certainly done before it is raised (driver: printThrough)
-function printSoon() { if (api?.pendingPrints) (window.requestIdleCallback ? requestIdleCallback(printOne, { timeout: 300 }) : setTimeout(printOne, 80)); }
-function printOne() { if (!api) return; api.printNext(R.seek ? beatAt(TL.beta(R.seek.to)) : Math.round(R.beta) + 1); printSoon(); }
+// (a board whose picture is still downloading waits for it; the picture's arrival wakes the queue)
+let printT = 0;
+function printSoon(wait = 0) {
+  if (!api?.pendingPrints || printT) return;
+  printT = 1; const run = () => { printT = 0; printOne(); };
+  if (wait) printT = setTimeout(run, wait); else if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 300 }); else setTimeout(run, 80);
+}
+function printOne() {
+  if (!api) return;
+  const before = api.pendingPrints, left = api.printNext(R.seek ? beatAt(TL.beta(R.seek.to)) : Math.round(R.beta) + 1, boardReady);
+  printSoon(left === before ? 600 : 0);
+}
+// a stop's pictures: a book's cover, a photo, the cinema's eight posters (null: a board with none still to come)
+function boardArt(bi) {
+  const b = BEATS[bi], A = artNow; if (!b || !A) return null;
+  if (b.kind === 'book') return [A.covers[b.i]];
+  if (b.kind === 'photo') return [A.photos[b.i]];
+  if (b.kind === 'cinema') return A.posters;
+  return null;
+}
+const boardReady = (bi) => (boardArt(bi) || []).every(artReady);
+function wantArt(bi) { for (const im of boardArt(bi) || []) im?.go?.().then(() => printSoon()); }
 function seek(to, { instant = false } = {}) {
   to = clamp(to, 0, TL.end);
   const d = Math.abs(to - R.clock);
-  api?.printAround(beatAt(TL.beta(to)));   // a jump paints where it lands first
+  { const at = beatAt(TL.beta(to)); for (let k = at - 1; k <= at + 1; k++) wantArt(k); api?.printAround(at, boardReady); }   // a jump paints where it lands first
   if (instant || reduced || d < 0.05) { R.clock = to; R.seek = null; R.pending = 0; if (api && (instant || reduced)) api.cam.snap(); return; }
   // a hop: quick for a neighbour, longer (and up over the map, fast-forwarding the train) for a far one
   R.seek = { from: R.clock, to, k: 0, dur: clamp(0.7 + 0.028 * d, 0.7, 2.6), air: smoothR(14, 40, d) };
@@ -238,7 +261,7 @@ function driver(t, dt) {
   // the pieces rise as the train comes up to them (a hop raises everything it passes)
   while (nextRaise <= LAST && (beta > nextRaise - 0.7 || P[nextRaise] - u < 13)) {
     const b = BEATS[nextRaise];
-    if (b.kind !== 'poster' && b.kind !== 'end') { api.printThrough(nextRaise); api.raiseSet(nextRaise); if (!R.seek) sound?.flap(0.7); }
+    if (b.kind !== 'poster' && b.kind !== 'end') { wantArt(nextRaise); api.printThrough(nextRaise, boardReady); api.raiseSet(nextRaise); if (!R.seek) sound?.flap(0.7); }
     nextRaise++;
   }
 }
@@ -531,6 +554,7 @@ async function boot() {
   // the page script runs); the boards wait for the fonts, but never more than 2.5 s
   const fonts = Promise.race([Promise.all([document.fonts.load('800 100px "Big Shoulders"', 'NANDINI'), document.fonts.load('400 100px "Tiro Devanagari Hindi"', 'नंदिनी'), document.fonts.load('500 100px "Zilla Slab"', 'a'), document.fonts.load('600 100px "Zilla Slab"', 'a')]), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});
   const [{ buildWorld }, art] = await Promise.all([sceneP, artP, fonts]);
+  artNow = art;
   const LINES = { ground: 'Printing the ground', pieces: 'Cutting the cards', landmarks: 'Painting the boards', town: 'Folding the town', hills: 'Stacking the hills', fill: 'Planting the orchards', map: 'Inking the margin', life: 'Lighting the stove', light: 'Setting the light' };
   api = await buildWorld({ quality, reduced, art, stations: BEATS, startS: P[0] - 12, onStatus: (k) => { if (!live) hudTip.textContent = `${LINES[k] || 'Printing her world'}…`; } });
   const canvas = api.H.renderer.domElement;
@@ -547,13 +571,33 @@ async function boot() {
   frame(true);
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   canvas.classList.add('on');
-  say(''); live = true; capKey = ''; printSoon();
+  say(''); live = true; capKey = ''; fetchLaterArt(); for (const im of laterArt) im.ready.then(() => printSoon()); printSoon();
   document.documentElement.dataset.live = '1';
   wirePicks(canvas);
   window.__folded = { api, buildMs: Math.round(performance.now() - t0) };
   window.__ride = { go, seek, R, TL, setPlay, _p: players, get api() { return api; }, get playing() { return playing; } };
   setPlay(playing);
+  // the town, the hills, the orchards and the map's margin grow around the line while she is at the first stops
+  setTimeout(() => api.grow().then(() => { window.__folded.grownMs = Math.round(performance.now() - t0); keepPace(); }), 250);
   document.addEventListener('visibilitychange', () => { if (document.hidden) pc.step(0.0001); else pc.resume(); });
+}
+
+// a phone that cannot keep up draws fewer pixels: every 3 s, if most frames took longer than 30 ms (under ~33 fps), the
+// next lower pixel ratio (2, 1.6, 1.3, 1). Watched only once the world has grown, so building is never taken for slowness.
+function keepPace() {
+  const H = api.H, steps = [2, 1.6, 1.3, 1];
+  if (!H.setPixelRatioCap || Q.has('ss')) return;
+  let last = performance.now(), n = 0, slow = 0, t0 = last;
+  const loop = (t) => {
+    const dt = t - last; last = t;
+    if (document.hidden || !playing || dt > 400) { n = slow = 0; t0 = t; } else { n++; if (dt > 30) slow++; }
+    if (t - t0 > 3000 && n > 20) {
+      if (slow / n > 0.6) { const pr = H.pixelRatio(), next = steps.find((v) => v < pr - 0.05); if (next) H.setPixelRatioCap(next); else return; }
+      n = slow = 0; t0 = t;
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
 }
 
 // the picture's framing: on phones, lift it a little above the strip
@@ -633,12 +677,39 @@ viewer.addEventListener('click', (e) => { if (e.target === viewer || e.target.cl
 function loadImg(src) {
   return new Promise((res) => { const im = new Image(); im.decoding = 'async'; im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
 }
+// Only her portrait and the seal (the first boards) load before the ride; the covers, photos and posters print later
+// (their boards are painted once the ride is live), so they download after it starts, in ride order, and never compete
+// with the world's code. Their sizes are known up front: a board is cut to its picture's shape before the picture comes.
+const ART_WH = {
+  'covers/ikigai': [241, 340], 'covers/manifest': [249, 340], 'covers/surrounded-by-idiots': [224, 340], 'covers/dear-stranger': [221, 340], 'covers/the-alchemist': [225, 340],
+  'covers/gaban': [222, 340], 'covers/godaan': [218, 340], 'covers/wings-of-fire': [226, 340], 'covers/pride-and-prejudice': [221, 340], 'covers/art-of-not-overthinking': [203, 340],
+  'photos/sunrise': [363, 460], 'photos/rose-sun': [361, 460], 'photos/crab': [362, 460], 'photos/rose-dusk': [460, 427], 'photos/rose-palm': [357, 460], 'photos/rose-leaf': [358, 460],
+  'posters/3-idiots': [235, 340], 'posters/descendants-of-the-sun': [238, 340], 'posters/mother-india': [248, 340], 'posters/the-odyssey': [227, 340],
+  'posters/super-30': [255, 340], 'posters/12th-fail': [272, 340], 'posters/lagaan': [238, 340], 'posters/dangal': [235, 340],
+};
+const laterArt = [];
+let artNow = null;
+function laterImg(src) {
+  const wh = ART_WH[src.replace(/^\/assets\/t\/|\.webp$/g, '')];
+  if (!wh) return loadImg(src);   // a picture with no known size: wait for it
+  const im = new Image(); im.decoding = 'async'; im.ok = false;
+  Object.defineProperty(im, 'naturalWidth', { value: wh[0] }); Object.defineProperty(im, 'naturalHeight', { value: wh[1] });
+  im.ready = new Promise((res) => { im.onload = () => { im.ok = true; res(); }; im.onerror = () => { im.ok = null; res(); }; });
+  im.go = () => { if (!im.getAttribute('src')) im.src = src; return im.ready; };
+  laterArt.push(im);
+  return im;
+}
+const artReady = (im) => !im || im.ok !== false;
+function fetchLaterArt() {   // one or two at a time, so the next stop's pictures never wait behind the whole set
+  let k = 0; const next = () => { const im = laterArt[k++]; if (im) im.go().then(next); };
+  next(); next();
+}
 async function loadArt() {
   // the boards print from texture-sized copies (assets/t: WebP, a third of the bytes); the viewer opens the full ones
   const thumb = (src) => src.replace(/^\/assets\/(.*)\.(jpe?g|png)$/, '/assets/t/$1.webp');
   const srcs = (sel) => fulls(sel).map((b) => thumb(b.dataset.full));
   const [photo, seal, covers, photos, posters] = await Promise.all([
-    loadImg('/assets/t/me.webp'), loadImg('/assets/t/logos/bbmku.webp'), Promise.all(srcs('#books').map(loadImg)), Promise.all(srcs('#walks').map(loadImg)), Promise.all(srcs('#watch').map(loadImg)),
+    loadImg('/assets/t/me.webp'), loadImg('/assets/t/logos/bbmku.webp'), Promise.all(srcs('#books').map(laterImg)), Promise.all(srcs('#walks').map(laterImg)), Promise.all(srcs('#watch').map(laterImg)),
   ]);
   return { photo, seal, covers, photos, posters };
 }

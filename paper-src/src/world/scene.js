@@ -37,25 +37,26 @@ const TRAIN_SPEED = 4.6;
 export const TRAIN_START = 84;   // arc length of the engine at t = 0 (the farm, heading east)
 
 export async function buildWorld({ quality = 'high', reduced = false, onStatus = () => {}, stations = [], art = null, startS = TRAIN_START } = {}) {
-  let last = performance.now();
-  const tick = async () => { if (performance.now() - last > 24) { await new Promise((r) => setTimeout(r, 0)); last = performance.now(); } };
-  const lowQ = quality === 'low';
+  let last = performance.now(), budget = 24;   // ms of work between yields: 24 while building, 8 once the ride is running
+  let onYield = null;   // while growing: raise what the last slice placed
+  const tick = async () => { if (performance.now() - last > budget) { onYield?.(); await new Promise((r) => setTimeout(r, budget > 10 ? 0 : 16)); last = performance.now(); } };
+  const lowQ = quality !== 'high', lite = quality === 'lite';   // low: a phone; lite: a phone with little memory or few cores
   const s0 = ((startS % TRACK.len) + TRACK.len) % TRACK.len;
   const p0 = TRACK.at(s0).p;
   const H = createHarness({
     bounds: SHEET, ground: C.map, stock: '#f8f1e2', heroHeight: 3.6,
     view: { pitch: 30, dist: 55, fov: 26, target: [p0.x, 1.6, p0.z] },
-    light: { ...LIGHT_GOLDEN, mapSize: lowQ ? 2048 : 4096 }, lens: { ...LENS_GOLDEN, ...(lowQ ? { taps: 24, ao: 0.8 } : {}) },
+    light: { ...LIGHT_GOLDEN, mapSize: lite ? 1024 : lowQ ? 2048 : 4096 }, lens: { ...LENS_GOLDEN, ...(lite ? { taps: 16, ao: 0.6 } : lowQ ? { taps: 24, ao: 0.8 } : {}) },
+    maxPixelRatio: lite ? 1.5 : 2,
     moods: MOODS, autoOpen: false, roam: true, crossTurn: 30,
   });
-  setPrintScale(lowQ ? 0.8 : 1.05);
-  const { THREE: T3, scene, renderer } = H;
-  void T3;
+  setPrintScale(lite ? 0.62 : lowQ ? 0.8 : 1.05);
+  const { scene, renderer } = H;
   onStatus('ground');
 
   // ---- 1. the printed ground -----------------------------------------------------------------------------------------
   const tile = mapTile(lowQ ? 512 : 1024);
-  const worldCanvas = await paintWorld({ ppu: lowQ ? 9 : 16, tile, tick, paperSheet: H.paper.sheet });
+  const worldCanvas = await paintWorld({ ppu: lite ? 7 : lowQ ? 9 : 16, tile, tick, paperSheet: H.paper.sheet });
   laySheets(scene, renderer, H.paper, worldCanvas, tile);
   await tick();
   onStatus('pieces');
@@ -67,7 +68,8 @@ export async function buildWorld({ quality = 'high', reduced = false, onStatus =
   const free = (x, z, r) => { const cx = Math.floor(x / 4), cz = Math.floor(z / 4); for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const L = G.get(`${cx + i},${cz + j}`); if (L) for (const [px, pz, pr] of L) if ((px - x) ** 2 + (pz - z) ** 2 < (pr + r) ** 2) return false; } return true; };
   const ground = (x, z, m = 0) => !inMap(x, z) && !inSea(x, z) && riverDist(x, z) > 1.0 + m && TRACK.dist(x, z) > 3.0 + m && roadDist(x, z) > 0.5 + m;
   const pieces = [];   // every placed hinge with its place: the reveal raises them as the colour reaches them
-  const put = (h, x, z, extra = {}) => { pieces.push({ h, x, z, ...extra }); return h; };
+  let fresh = null;    // while the rest of the world grows (after the ride starts): pieces placed since the last raise
+  const put = (h, x, z, extra = {}) => { const p = { h, x, z, ...extra }; pieces.push(p); if (fresh) fresh.push(p); return h; };
   const rnd = P2.rng(4242), between = (a, b) => a + rnd() * (b - a), pick = (arr) => arr[Math.floor(rnd() * arr.length)];
   const faceYaw = (tx, tz) => { let y = Math.atan2(-tz, tx); if (Math.cos(y) < 0) y += Math.PI; return y; };   // a card along a line, its face toward +z
   const camYaw = (x, z) => Math.atan2(0 - 0, 1) * 0 + (rnd() - 0.5) * 0.5;   // facing the camera's side of the world (+z), turned a little
@@ -82,7 +84,7 @@ export async function buildWorld({ quality = 'high', reduced = false, onStatus =
   const hedge = (x, z, yaw, s = 1) => { const V = pick(K.hedgeV); const h = H.popup(V.pts, null, { materials: V.mats, x, z, yaw, scale: s, sway: 0.25 }); keep(x, z, 1.7 * s); return put(h, x, z); };
   const hay = (x, z) => { const V = pick(K.hayV); const h = H.popup(V.pts, null, { materials: V.mats, x, z, cross: true, scale: between(0.85, 1.1) }); keep(x, z, 1.3); return put(h, x, z); };
   const fence = (x, z, yaw) => { const V = pick(K.fenceV); const h = H.popup(V.pts, null, { materials: V.mats, x, z, yaw }); keep(x, z, 1.6); return put(h, x, z); };
-  const lampPost = (x, z, s = 1) => { const h = H.popup(K.lampPts, null, { materials: K.lampMats, x, z, cross: true, scale: s }); keep(x, z, 0.6); H.lamp(x, 3.4 * s, z + 0.3, 0.7, 9); H.glowing(h.group); h.group.traverse((o) => { if (o.isMesh) o.userData.setGlow = (v) => { const m = o.material[0]; if (m.emissiveMap) m.emissiveIntensity = v; }; }); return put(h, x, z); };
+  const lampPost = (x, z, s = 1) => { const h = H.popup(K.lampPts, null, { materials: K.lampMats, x, z, cross: true, scale: s }); keep(x, z, 0.6); if (!fresh) H.lamp(x, 3.4 * s, z + 0.3, 0.7, 9); H.glowing(h.group); h.group.traverse((o) => { if (o.isMesh) o.userData.setGlow = (v) => { const m = o.material[0]; if (m.emissiveMap) m.emissiveIntensity = v; }; }); return put(h, x, z); };
   const person = (x, z, s = 1) => { const V = pick(K.people); const h = H.popup(V.pts, null, { materials: V.mats, x, z, yaw: camYaw(), scale: s * between(0.95, 1.08) }); keep(x, z, 0.5); return put(h, x, z); };
   const sheep = (x, z) => { const V = pick(K.sheepV); const h = H.popup(V.pts, null, { materials: V.mats, x, z, yaw: camYaw(), scale: between(0.9, 1.1) }); keep(x, z, 0.9); LIFE.grazers.push(h); return put(h, x, z); };
   const houseAt = (D, x, z, yaw, { chimney = true, scale = 1 } = {}) => {
@@ -136,21 +138,11 @@ export async function buildWorld({ quality = 'high', reduced = false, onStatus =
   houseAt(design('cottage', 5), 12, 7.5, -0.15); houseAt(design('cottage', 2), -12, 35, 0.2); houseAt(design('cottage', 0), 20, 39, -0.1);
   houseAt(design('cottage', 7), -6, 6, 0.25);
   await tick();
-  // the station and the clock tower on the harbour line, the town behind
-  { const node = K.station(); const h = H.popup(null, null, { node, x: -60, z: 9.6, yaw: 0.04, height: 7 }); H.glowing(h.group); keep(-60, 9.6, 6.5); put(h, -60, 9.6, { big: true }); H.lamp(-60, 2.4, 12, 1.2, 12); }
-  { const h = H.popup(null, null, { node: K.clockTower(817), x: -49.5, z: 6.5, yaw: -0.1, height: 14 }); H.glowing(h.group); keep(-49.5, 6.5, 2.6); put(h, -49.5, 6.5, { big: true }); }
-  // the platform: people waiting, lamp posts, benches of cargo
-  for (const [x, z] of [[-66, 12.6], [-63.5, 12.9], [-56, 12.7], [-53, 12.4], [-61.2, 13]]) person(x, z);
-  for (const x of [-70, -64, -58]) lampPost(x + 1.5, 13.2, 0.85);
-  // the quay: lamp posts, cargo, people, the quay wall facing the sea
-  for (let x = QUAY.x0 + 3; x < QUAY.x1; x += 7) { lampPost(x, QUAY.z - 1.6, 0.9); }
-  for (const [x, z] of [[-79, 22], [-71, 21.8], [-47, 22.3], [-41, 21.5]]) { const V = pick(K.cargoV); const h = H.popup(V.pts, null, { materials: V.mats, x, z, yaw: camYaw() }); keep(x, z, 1.2); put(h, x, z); }
-  for (const [x, z] of [[-75, 23.4], [-73.8, 23], [-51, 23.5], [-38.5, 23.6], [-68, 22.6]]) person(x, z, 0.95);
-  {
-    const seg = 12.5, wallPts = P2.shape.rect(seg, 1.4).map(([x, y]) => [x, y - 0.6]);
-    const wm = K.print(wallPts, PR.paintMasonry({ stone: C.lilac, frieze: true }), { folds: [] });
-    for (let x = QUAY.x0 + seg / 2; x < QUAY.x1 + 1; x += seg) { const m = K.stamp(wallPts, wm); m.position.set(x, 0, QUAY.z + 0.1); m.receiveShadow = true; scene.add(m); }
-  }
+  // the station's and the quay's lamps stand later (they grow with the harbour), but their light is counted now: the
+  // number of lights is fixed once the first dusk has made them
+  H.lamp(-60, 2.4, 12, 1.2, 12);
+  for (const x of [-70, -64, -58]) H.lamp(x + 1.5, 3.4 * 0.85, 13.2 + 0.3, 0.7, 9);
+  for (let x = QUAY.x0 + 3; x < QUAY.x1; x += 7) H.lamp(x, 3.4 * 0.9, QUAY.z - 1.6 + 0.3, 0.7, 9);
   // the low bridge over the river mouth: two masonry parapets along the line
   {
     let bs = 0, bd = 1e9; for (let s = 0; s < TRACK.len; s += 0.5) { const q = TRACK.at(s).p; if (q.z < 5) continue; const d = Math.abs(riverDist(q.x, q.z) + 4); if (riverDist(q.x, q.z) < 0 && d < bd) { bd = d; bs = s; } }
@@ -162,186 +154,213 @@ export async function buildWorld({ quality = 'high', reduced = false, onStatus =
       m.position.set(q.p.x - q.t.z * s * 1.75, 0, q.p.z + q.t.x * s * 1.75); m.rotation.y = yaw + (s < 0 ? Math.PI : 0); scene.add(m);
     }
   }
-  // the viaduct over the river on the north line
-  {
-    const mid = (VIADUCT.x0 + VIADUCT.x1) / 2; let best = null; for (const q of TRACK.pts) if (q.z < -30 && (!best || Math.abs(q.x - mid) < Math.abs(best.x - mid))) best = q;
-    const { t } = TRACK.at(TRACK.nearest(best.x, best.z).s);
-    const v = K.viaduct(); v.position.set(best.x, 0, best.z); v.rotation.y = Math.atan2(-t.z, t.x); scene.add(v);
-    for (let u = -24; u <= 24; u += 3) keep(best.x + t.x * u, best.z + t.z * u, 2.6);
-  }
   await tick();
 
-  // the quay and the platform side: flowering trees, planters, cargo and people on the paving (f11)
-  for (let x = QUAY.x0 + 1; x < QUAY.x1 - 1; x += 2.6) for (let z = 15.5; z < QUAY.z - 1.2; z += 2.4) {
-    const jx = x + (rnd() - 0.5) * 1.6, jz = z + (rnd() - 0.5) * 1.2, u = rnd();
-    if (TRACK.dist(jx, jz) < 2.6 || roadDist(jx, jz) < 0.6 || inSea(jx, jz) || u > 0.5) continue;
-    if (u < 0.16) { if (free(jx, jz, 1.5)) tree(jx, jz, between(0.75, 0.9)); }
-    else if (u < 0.3) { if (free(jx, jz, 1.0)) bush(jx, jz, 0.75); }
-    else if (u < 0.42) { if (free(jx, jz, 0.6)) person(jx, jz, 0.95); }
-    else if (free(jx, jz, 1.1)) { const V = pick(K.cargoV); const h = H.popup(V.pts, null, { materials: V.mats, x: jx, z: jz, yaw: camYaw() }); keep(jx, jz, 1.1); put(h, jx, jz); }
-  }
-  // ---- 4. the sea: boats on the water ---------------------------------------------------------------------------------
-  for (const [x, z, kind] of [[-70, 33, 'sail'], [-52, 30.5, 'row'], [-84, 30, 'row'], [-44, 36, 'sail'], [-62, 41, 'row'], [-92, 38, 'sail'], [-30, 45, 'row'], [-77, 48, 'sail'], [-58, 29.5, 'row'], [-40, 31, 'row'], [-66, 37, 'row'], [-49, 44, 'sail']]) {
-    const V = pick(kind === 'sail' ? K.sailV : K.rowV); const h = H.popup(V.pts, null, { materials: V.mats, x, z, yaw: camYaw(), scale: kind === 'sail' ? 1.25 : 1.1, sway: 0.3 });
-    LIFE.floaters.push(h); put(h, x, z);
-  }
-
-  // ---- 5. the town: rows of tall printed houses round the high street --------------------------------------------------
   // ---- Nandini's stops: each one's set (her hoarding, the globe, the star lantern, the bookstall, the milestones, the
   // postcards, the stage, the film hoardings, the pillar box, and a yellow station board), raised as the train pulls in
-  const { sets, picks, focus, heads, screens } = placeBeats({ H, TRACK, keep, put, art, beats: stations, lampPost, person, resK: lowQ ? 0.72 : 1, printFirst: 3 });   // a phone prints the boards at its own screen's detail
+  const { sets, picks, focus, heads, screens } = placeBeats({ H, TRACK, keep, put, art, beats: stations, lampPost, person, resK: lite ? 0.7 : lowQ ? 0.72 : 1, printFirst: 1 });   // a phone prints the boards at its own screen's detail
   await tick();
-  onStatus('town');
-  {
-    let k = 0;
-    for (let z = 2; z >= -28; z -= 5.2) {
-      for (let x = -94; x <= -38; x += 3.9 + rnd() * 0.8) {
-        const jx = x + (rnd() - 0.5) * 0.8, jz = z + (rnd() - 0.5) * 1.2;
-        if (!inTown(jx, jz) || !ground(jx, jz, 1.2) || roadDist(jx, jz) < 1.8 || edgeDist(jx, jz) < 4) continue;
-        if (!free(jx, jz, 1.9)) continue;
-        const kind = z > -2 ? pick(['tall', 'narrow', 'cottage']) : pick(['tall', 'narrow', 'narrow', 'tall', 'cottage']);
-        houseAt(design(kind, k++ * 3 + Math.floor(rnd() * 3)), jx, jz, (rnd() - 0.5) * 0.45);
+  // ---- the rest of the world grows after the ride has started (the town, the hills, the orchards, the margin): the
+  // first stops need none of it, and on a slow phone it is half the build. Each batch folds up as it is placed.
+  const growRest = async () => {
+    // the station and the clock tower on the harbour line, the town behind
+    { const node = K.station(); const h = H.popup(null, null, { node, x: -60, z: 9.6, yaw: 0.04, height: 7 }); H.glowing(h.group); keep(-60, 9.6, 6.5); put(h, -60, 9.6, { big: true }); }
+    { const h = H.popup(null, null, { node: K.clockTower(817), x: -49.5, z: 6.5, yaw: -0.1, height: 14 }); H.glowing(h.group); keep(-49.5, 6.5, 2.6); put(h, -49.5, 6.5, { big: true }); }
+    // the platform: people waiting, lamp posts, benches of cargo
+    for (const [x, z] of [[-66, 12.6], [-63.5, 12.9], [-56, 12.7], [-53, 12.4], [-61.2, 13]]) person(x, z);
+    for (const x of [-70, -64, -58]) lampPost(x + 1.5, 13.2, 0.85);
+    // the quay: lamp posts, cargo, people, the quay wall facing the sea
+    for (let x = QUAY.x0 + 3; x < QUAY.x1; x += 7) { lampPost(x, QUAY.z - 1.6, 0.9); }
+    for (const [x, z] of [[-79, 22], [-71, 21.8], [-47, 22.3], [-41, 21.5]]) { const V = pick(K.cargoV); const h = H.popup(V.pts, null, { materials: V.mats, x, z, yaw: camYaw() }); keep(x, z, 1.2); put(h, x, z); }
+    for (const [x, z] of [[-75, 23.4], [-73.8, 23], [-51, 23.5], [-38.5, 23.6], [-68, 22.6]]) person(x, z, 0.95);
+    {
+      const seg = 12.5, wallPts = P2.shape.rect(seg, 1.4).map(([x, y]) => [x, y - 0.6]);
+      const wm = K.print(wallPts, PR.paintMasonry({ stone: C.lilac, frieze: true }), { folds: [] });
+      for (let x = QUAY.x0 + seg / 2; x < QUAY.x1 + 1; x += seg) { const m = K.stamp(wallPts, wm); m.position.set(x, 0, QUAY.z + 0.1); m.receiveShadow = true; scene.add(m); }
+    }
+    // the viaduct over the river on the north line
+    {
+      const mid = (VIADUCT.x0 + VIADUCT.x1) / 2; let best = null; for (const q of TRACK.pts) if (q.z < -30 && (!best || Math.abs(q.x - mid) < Math.abs(best.x - mid))) best = q;
+      const { t } = TRACK.at(TRACK.nearest(best.x, best.z).s);
+      const v = K.viaduct(); v.position.set(best.x, 0, best.z); v.rotation.y = Math.atan2(-t.z, t.x); scene.add(v);
+      for (let u = -24; u <= 24; u += 3) keep(best.x + t.x * u, best.z + t.z * u, 2.6);
+    }
+    await tick();
+
+    // the quay and the platform side: flowering trees, planters, cargo and people on the paving (f11)
+    for (let x = QUAY.x0 + 1; x < QUAY.x1 - 1; x += 2.6) for (let z = 15.5; z < QUAY.z - 1.2; z += 2.4) {
+      const jx = x + (rnd() - 0.5) * 1.6, jz = z + (rnd() - 0.5) * 1.2, u = rnd();
+      if (TRACK.dist(jx, jz) < 2.6 || roadDist(jx, jz) < 0.6 || inSea(jx, jz) || u > 0.5) continue;
+      if (u < 0.16) { if (free(jx, jz, 1.5)) tree(jx, jz, between(0.75, 0.9)); }
+      else if (u < 0.3) { if (free(jx, jz, 1.0)) bush(jx, jz, 0.75); }
+      else if (u < 0.42) { if (free(jx, jz, 0.6)) person(jx, jz, 0.95); }
+      else if (free(jx, jz, 1.1)) { const V = pick(K.cargoV); const h = H.popup(V.pts, null, { materials: V.mats, x: jx, z: jz, yaw: camYaw() }); keep(jx, jz, 1.1); put(h, jx, jz); }
+    }
+    // ---- 4. the sea: boats on the water ---------------------------------------------------------------------------------
+    for (const [x, z, kind] of [[-70, 33, 'sail'], [-52, 30.5, 'row'], [-84, 30, 'row'], [-44, 36, 'sail'], [-62, 41, 'row'], [-92, 38, 'sail'], [-30, 45, 'row'], [-77, 48, 'sail'], [-58, 29.5, 'row'], [-40, 31, 'row'], [-66, 37, 'row'], [-49, 44, 'sail']]) {
+      const V = pick(kind === 'sail' ? K.sailV : K.rowV); const h = H.popup(V.pts, null, { materials: V.mats, x, z, yaw: camYaw(), scale: kind === 'sail' ? 1.25 : 1.1, sway: 0.3 });
+      LIFE.floaters.push(h); put(h, x, z);
+    }
+    await tick();
+
+    // ---- 5. the town: rows of tall printed houses round the high street ------------------------------------------------
+    onStatus('town');
+    {
+      let k = 0;
+      for (let z = 2; z >= -28; z -= 5.2) {
+        for (let x = -94; x <= -38; x += 3.9 + rnd() * 0.8) {
+          const jx = x + (rnd() - 0.5) * 0.8, jz = z + (rnd() - 0.5) * 1.2;
+          if (!inTown(jx, jz) || !ground(jx, jz, 1.2) || roadDist(jx, jz) < 1.8 || edgeDist(jx, jz) < 4) continue;
+          if (!free(jx, jz, 1.9)) continue;
+          const kind = z > -2 ? pick(['tall', 'narrow', 'cottage']) : pick(['tall', 'narrow', 'narrow', 'tall', 'cottage']);
+          houseAt(design(kind, k++ * 3 + Math.floor(rnd() * 3)), jx, jz, (rnd() - 0.5) * 0.45);
+          await step();
+        }
+      }
+    }
+
+    // ---- 6. the north: floral hill sails, the pine wood ----------------------------------------------------------------
+    onStatus('hills');
+    const hillStack = (x, z, i, s = 1) => {
+      const L = K.hillV[i % K.hillV.length], yaw = (rnd() - 0.5) * 0.35;
+      L.forEach((layer, k) => { const d = k * 1.1 * s, hx = x + Math.sin(yaw) * d, hz = z + Math.cos(yaw) * d; const h = H.popup(layer.pts, null, { materials: layer.mats, x: hx, z: hz, yaw, scale: s }); put(h, hx, hz, { big: true }); });
+      keep(x, z + 1, 6.4 * s);
+    };
+    for (let z = -52; z >= -84; z -= 7.5) for (let x = -96; x <= 44; x += 11 + rnd() * 5) {
+      const jx = x + (rnd() - 0.5) * 9, jz = z + (rnd() - 0.5) * 6;
+      if (rnd() < 0.22 || inMap(jx, jz) || edgeDist(jx, jz) < 3 || riverDist(jx, jz) < 5 || TRACK.dist(jx, jz) < 9 || !free(jx, jz, 5)) continue;
+      hillStack(jx, jz, Math.floor(rnd() * 4), between(0.8, 1.35)); await step();
+    }
+    // hills inside the loop too (the reference's viaduct sits among floral hills)
+    for (const [x, z] of [[-44, -24], [-12, -28], [6, -26], [-36, -56], [-18, -54]]) if (free(x, z, 5) && ground(x, z, 3)) hillStack(x, z, Math.floor(rnd() * 4), 1.05);
+    await tick();
+
+    // ---- 7. the fill: a slow noise decides orchards and woods (high), groups (middle), clearings (low) ---------------------
+    onStatus('fill');
+    const lush = (x, z) => 0.5 + 0.24 * Math.sin(x * 0.11 + 1.3) * Math.sin(z * 0.13 + 0.4) + 0.16 * Math.sin(x * 0.21 + z * 0.15 + 2.1) + 0.1 * Math.sin(x * 0.05 - z * 0.31 + 0.7);
+    const fieldN = (x, z) => 0.5 + 0.25 * Math.sin(x * 0.07 + 4.1) * Math.sin(z * 0.09 + 4.1 * 1.7) + 0.15 * Math.sin(x * 0.17 - z * 0.11 + 4.1 * 2.3) + 0.1 * Math.sin(x * 0.031 + z * 0.043 + 4.1);
+    // hedgerows and lamp markers along the line where it crosses the farm and the meadows
+    for (let s = 0; s < TRACK.len; s += 7.2) {
+      const q = TRACK.at(s), nx = -q.t.z, nz = q.t.x;
+      for (const off of [5.2, -5.4, 10.5, -10.8]) {
+        const x = q.p.x + nx * off, z = q.p.z + nz * off;
+        if (region(x, z) !== 'farm' || !ground(x, z, 0.6) || rnd() < 0.22) continue;
+        if (Math.abs(off) > 8 && rnd() < 0.4) continue;
+        if (!free(x, z, 2.2)) continue;
+        hedge(x, z, faceYaw(q.t.x, q.t.z) + (rnd() - 0.5) * 0.12, between(0.9, 1.1));
+      }
+      if (s % 21.6 < 7.2) { const off = rnd() < 0.5 ? 3.4 : -3.4, x = q.p.x + nx * off, z = q.p.z + nz * off; if ((region(x, z) === 'farm' || region(x, z) === 'wood') && free(x, z, 0.6) && !inMap(x, z)) lampPost(x, z, 0.75); }
+      await step();
+    }
+    // the line's own dressing: field-edge flower strips, tufts, young pines, orchard trees and fences in bands either
+    // side of the rails, so the follow camera always looks over a packed strip of country (f03: ~120 pieces in frame)
+    const strip = (x, z, yaw) => { const V = pick(K.stripV); const h = H.popup(V.pts, null, { materials: V.mats, x, z, yaw, scale: between(0.9, 1.1), sway: 0.3 }); keep(x, z, 1.0); return put(h, x, z); };
+    const tuft = (x, z) => { const V = pick(K.tuftV); const h = H.popup(V.pts, null, { materials: V.mats, x, z, yaw: camYaw(), scale: between(0.85, 1.2), sway: 0.4 }); keep(x, z, 0.45); return put(h, x, z); };
+    for (let s = 0; s < TRACK.len; s += 1.3) {
+      const q = TRACK.at(s), nx = -q.t.z, nz = q.t.x, along = faceYaw(q.t.x, q.t.z);
+      for (const sd of [1, -1, 1, -1]) {
+        const off = sd * between(3.6, 15), x = q.p.x + nx * off + (rnd() - 0.5) * 1.5, z = q.p.z + nz * off + (rnd() - 0.5) * 1.5;
+        const reg = region(x, z);
+        if ((reg !== 'farm' && reg !== 'wood' && reg !== 'hills') || !ground(x, z, 0.3) || edgeDist(x, z) < 1) continue;
+        const u = rnd();
+        if (u < 0.3) { if (free(x, z, 0.9)) strip(x, z, along + (rnd() - 0.5) * 0.1); }
+        else if (u < 0.62) { if (free(x, z, 0.4)) tuft(x, z); }
+        else if (u < 0.74) { if (free(x, z, 0.7)) pine(x, z, between(0.5, 0.7)); }
+        else if (u < 0.86) { if (free(x, z, 1.2)) tree(x, z, between(0.75, 0.95)); }
+        else if (u < 0.93) { if (free(x, z, 1.0)) fence(x, z, along); }
+        else if (free(x, z, 0.5)) sheep(x, z);
+      }
+      await step();
+    }
+    // the foreground: the follow camera sits on the +z side of the line, so the band 9-30 u in front of the rails is
+    // the bottom of every ride-along frame. Pack it with big pieces (orchard trees, pines, cottages, hedges) that the
+    // lens blurs into soft colour, like the reference's near trees and houses.
+    for (let s = 0; s < TRACK.len; s += 2.2) {
+      const q = TRACK.at(s); let nx = -q.t.z, nz = q.t.x; if (nz < 0) { nx = -nx; nz = -nz; }
+      if (nz < 0.35) continue;
+      for (let k = 0; k < 3; k++) {
+        const off = between(9, 30), x = q.p.x + nx * off + (rnd() - 0.5) * 2, z = q.p.z + nz * off + (rnd() - 0.5) * 2;
+        const reg = region(x, z);
+        if ((reg !== 'farm' && reg !== 'wood' && reg !== 'hills') || !ground(x, z, 0.8) || edgeDist(x, z) < 2.5) continue;
+        const u = rnd(), big = off > 16 ? between(1.15, 1.45) : between(0.95, 1.15);
+        if (u < 0.42) { if (free(x, z, 1.8 * big)) tree(x, z, big); }
+        else if (u < 0.6) { if (free(x, z, 1.4 * big)) pine(x, z, big * 0.95); }
+        else if (u < 0.78) { if (free(x, z, 1.9)) hedge(x, z, faceYaw(1, (rnd() - 0.5) * 0.4), between(1, 1.2)); }
+        else if (u < 0.88) { if (free(x, z, 1.3)) bush(x, z, big); }
+        else if (u < 0.95) { if (off > 22 && free(x, z, 3.4)) houseAt(design('cottage', Math.floor(rnd() * 24)), x, z, (rnd() - 0.5) * 0.5, { scale: between(0.95, 1.1) }); }
+        else if (free(x, z, 1.4)) hay(x, z);
+      }
+      await step();
+    }
+    // the grid fill
+    for (let gz = -88; gz <= 64; gz += 3.0) {
+      for (let gx = -110; gx <= 60; gx += 3.0) {
+        const x = gx + (rnd() - 0.5) * 2.4, z = gz + (rnd() - 0.5) * 2.4, reg = region(x, z);
+        if (reg === 'map' || reg === 'sea' || reg === 'river' || reg === 'quay') continue;
+        if (!ground(x, z, 0.4) || edgeDist(x, z) < 1.5) continue;
+        const l = lush(x, z), u = rnd();
+        if (reg === 'town') {
+          if (u < 0.45 && free(x, z, 1.4)) { if (u < 0.2) tree(x, z, 0.8); else bush(x, z, 0.8); }
+        } else if (reg === 'wood' || reg === 'hills') {
+          if (l > (reg === 'wood' ? 0.22 : 0.36) && free(x, z, 1.7)) { if (u < 0.8) pine(x, z, reg === 'hills' ? 1.1 : between(0.9, 1.25)); else tree(x, z); }
+          else if (u < 0.35 && free(x, z, 1.2)) bush(x, z);
+        } else {   // farm and meadows
+          const f = fieldN(x, z);
+          if (f > 0.8 && TRACK.dist(x, z) > 24) { if (u < 0.28 && free(x, z, 1.4)) hay(x, z); continue; }
+          if (f > 0.72 && TRACK.dist(x, z) > 24) continue;   // the ploughed fields stay open (away from the line)
+          if (l > 0.56 && free(x, z, 1.6)) { if (u < 0.75) tree(x, z); else pine(x, z, between(0.6, 0.85)); }
+          else if (l > 0.36 && u < 0.7 && free(x, z, 1.0)) { const r2 = rnd(); if (r2 < 0.35) bush(x, z); else if (r2 < 0.55) tree(x, z, 0.8); else if (r2 < 0.7) strip(x, z, faceYaw(1, (rnd() - 0.5) * 0.3)); else if (r2 < 0.85) tuft(x, z); else fence(x, z, faceYaw(1, (rnd() - 0.5) * 0.4)); }
+          else if (u < 0.3 && free(x, z, 0.6)) { if (u < 0.08) sheep(x, z); else tuft(x, z); }
+        }
         await step();
       }
     }
-  }
+    // river banks: bushes and reeds of flowers
+    for (let i = 0; i < RIVER.length; i += 4) {
+      const [x, z] = RIVER[i];
+      for (const sd of [-1, 1]) { const bx = x + sd * (4.2 + rnd() * 1.5), bz = z + (rnd() - 0.5) * 2; if (ground(bx, bz, 0.2) && free(bx, bz, 1.2) && rnd() < 0.5) bush(bx, bz, 0.8); }
+    }
+    await tick();
 
-  // ---- 6. the north: floral hill sails, the pine wood ----------------------------------------------------------------
-  onStatus('hills');
-  const hillStack = (x, z, i, s = 1) => {
-    const L = K.hillV[i % K.hillV.length], yaw = (rnd() - 0.5) * 0.35;
-    L.forEach((layer, k) => { const d = k * 1.1 * s, hx = x + Math.sin(yaw) * d, hz = z + Math.cos(yaw) * d; const h = H.popup(layer.pts, null, { materials: layer.mats, x: hx, z: hz, yaw, scale: s }); put(h, hx, hz, { big: true }); });
-    keep(x, z + 1, 6.4 * s);
-  };
-  for (let z = -52; z >= -84; z -= 7.5) for (let x = -96; x <= 44; x += 11 + rnd() * 5) {
-    const jx = x + (rnd() - 0.5) * 9, jz = z + (rnd() - 0.5) * 6;
-    if (rnd() < 0.22 || inMap(jx, jz) || edgeDist(jx, jz) < 3 || riverDist(jx, jz) < 5 || TRACK.dist(jx, jz) < 9 || !free(jx, jz, 5)) continue;
-    hillStack(jx, jz, Math.floor(rnd() * 4), between(0.8, 1.35)); await step();
-  }
-  // hills inside the loop too (the reference's viaduct sits among floral hills)
-  for (const [x, z] of [[-44, -24], [-12, -28], [6, -26], [-36, -56], [-18, -54]]) if (free(x, z, 5) && ground(x, z, 3)) hillStack(x, z, Math.floor(rnd() * 4), 1.05);
-  await tick();
-
-  // ---- 7. the fill: a slow noise decides orchards and woods (high), groups (middle), clearings (low) ---------------------
-  onStatus('fill');
-  const lush = (x, z) => 0.5 + 0.24 * Math.sin(x * 0.11 + 1.3) * Math.sin(z * 0.13 + 0.4) + 0.16 * Math.sin(x * 0.21 + z * 0.15 + 2.1) + 0.1 * Math.sin(x * 0.05 - z * 0.31 + 0.7);
-  const fieldN = (x, z) => 0.5 + 0.25 * Math.sin(x * 0.07 + 4.1) * Math.sin(z * 0.09 + 4.1 * 1.7) + 0.15 * Math.sin(x * 0.17 - z * 0.11 + 4.1 * 2.3) + 0.1 * Math.sin(x * 0.031 + z * 0.043 + 4.1);
-  // hedgerows and lamp markers along the line where it crosses the farm and the meadows
-  for (let s = 0; s < TRACK.len; s += 7.2) {
-    const q = TRACK.at(s), nx = -q.t.z, nz = q.t.x;
-    for (const off of [5.2, -5.4, 10.5, -10.8]) {
-      const x = q.p.x + nx * off, z = q.p.z + nz * off;
-      if (region(x, z) !== 'farm' || !ground(x, z, 0.6) || rnd() < 0.22) continue;
-      if (Math.abs(off) > 8 && rnd() < 0.4) continue;
-      if (!free(x, z, 2.2)) continue;
-      hedge(x, z, faceYaw(q.t.x, q.t.z) + (rnd() - 0.5) * 0.12, between(0.9, 1.1));
-    }
-    if (s % 21.6 < 7.2) { const off = rnd() < 0.5 ? 3.4 : -3.4, x = q.p.x + nx * off, z = q.p.z + nz * off; if ((region(x, z) === 'farm' || region(x, z) === 'wood') && free(x, z, 0.6) && !inMap(x, z)) lampPost(x, z, 0.75); }
-    await step();
-  }
-  // the line's own dressing: field-edge flower strips, tufts, young pines, orchard trees and fences in bands either
-  // side of the rails, so the follow camera always looks over a packed strip of country (f03: ~120 pieces in frame)
-  const strip = (x, z, yaw) => { const V = pick(K.stripV); const h = H.popup(V.pts, null, { materials: V.mats, x, z, yaw, scale: between(0.9, 1.1), sway: 0.3 }); keep(x, z, 1.0); return put(h, x, z); };
-  const tuft = (x, z) => { const V = pick(K.tuftV); const h = H.popup(V.pts, null, { materials: V.mats, x, z, yaw: camYaw(), scale: between(0.85, 1.2), sway: 0.4 }); keep(x, z, 0.45); return put(h, x, z); };
-  for (let s = 0; s < TRACK.len; s += 1.3) {
-    const q = TRACK.at(s), nx = -q.t.z, nz = q.t.x, along = faceYaw(q.t.x, q.t.z);
-    for (const sd of [1, -1, 1, -1]) {
-      const off = sd * between(3.6, 15), x = q.p.x + nx * off + (rnd() - 0.5) * 1.5, z = q.p.z + nz * off + (rnd() - 0.5) * 1.5;
-      const reg = region(x, z);
-      if ((reg !== 'farm' && reg !== 'wood' && reg !== 'hills') || !ground(x, z, 0.3) || edgeDist(x, z) < 1) continue;
-      const u = rnd();
-      if (u < 0.3) { if (free(x, z, 0.9)) strip(x, z, along + (rnd() - 0.5) * 0.1); }
-      else if (u < 0.62) { if (free(x, z, 0.4)) tuft(x, z); }
-      else if (u < 0.74) { if (free(x, z, 0.7)) pine(x, z, between(0.5, 0.7)); }
-      else if (u < 0.86) { if (free(x, z, 1.2)) tree(x, z, between(0.75, 0.95)); }
-      else if (u < 0.93) { if (free(x, z, 1.0)) fence(x, z, along); }
-      else if (free(x, z, 0.5)) sheep(x, z);
-    }
-    await step();
-  }
-  // the foreground: the follow camera sits on the +z side of the line, so the band 9-30 u in front of the rails is
-  // the bottom of every ride-along frame. Pack it with big pieces (orchard trees, pines, cottages, hedges) that the
-  // lens blurs into soft colour, like the reference's near trees and houses.
-  for (let s = 0; s < TRACK.len; s += 2.2) {
-    const q = TRACK.at(s); let nx = -q.t.z, nz = q.t.x; if (nz < 0) { nx = -nx; nz = -nz; }
-    if (nz < 0.35) continue;
-    for (let k = 0; k < 3; k++) {
-      const off = between(9, 30), x = q.p.x + nx * off + (rnd() - 0.5) * 2, z = q.p.z + nz * off + (rnd() - 0.5) * 2;
-      const reg = region(x, z);
-      if ((reg !== 'farm' && reg !== 'wood' && reg !== 'hills') || !ground(x, z, 0.8) || edgeDist(x, z) < 2.5) continue;
-      const u = rnd(), big = off > 16 ? between(1.15, 1.45) : between(0.95, 1.15);
-      if (u < 0.42) { if (free(x, z, 1.8 * big)) tree(x, z, big); }
-      else if (u < 0.6) { if (free(x, z, 1.4 * big)) pine(x, z, big * 0.95); }
-      else if (u < 0.78) { if (free(x, z, 1.9)) hedge(x, z, faceYaw(1, (rnd() - 0.5) * 0.4), between(1, 1.2)); }
-      else if (u < 0.88) { if (free(x, z, 1.3)) bush(x, z, big); }
-      else if (u < 0.95) { if (off > 22 && free(x, z, 3.4)) houseAt(design('cottage', Math.floor(rnd() * 24)), x, z, (rnd() - 0.5) * 0.5, { scale: between(0.95, 1.1) }); }
-      else if (free(x, z, 1.4)) hay(x, z);
-    }
-    await step();
-  }
-  // the grid fill
-  for (let gz = -88; gz <= 64; gz += 3.0) {
-    for (let gx = -110; gx <= 60; gx += 3.0) {
-      const x = gx + (rnd() - 0.5) * 2.4, z = gz + (rnd() - 0.5) * 2.4, reg = region(x, z);
-      if (reg === 'map' || reg === 'sea' || reg === 'river' || reg === 'quay') continue;
-      if (!ground(x, z, 0.4) || edgeDist(x, z) < 1.5) continue;
-      const l = lush(x, z), u = rnd();
-      if (reg === 'town') {
-        if (u < 0.45 && free(x, z, 1.4)) { if (u < 0.2) tree(x, z, 0.8); else bush(x, z, 0.8); }
-      } else if (reg === 'wood' || reg === 'hills') {
-        if (l > (reg === 'wood' ? 0.22 : 0.36) && free(x, z, 1.7)) { if (u < 0.8) pine(x, z, reg === 'hills' ? 1.1 : between(0.9, 1.25)); else tree(x, z); }
-        else if (u < 0.35 && free(x, z, 1.2)) bush(x, z);
-      } else {   // farm and meadows
-        const f = fieldN(x, z);
-        if (f > 0.8 && TRACK.dist(x, z) > 24) { if (u < 0.28 && free(x, z, 1.4)) hay(x, z); continue; }
-        if (f > 0.72 && TRACK.dist(x, z) > 24) continue;   // the ploughed fields stay open (away from the line)
-        if (l > 0.56 && free(x, z, 1.6)) { if (u < 0.75) tree(x, z); else pine(x, z, between(0.6, 0.85)); }
-        else if (l > 0.36 && u < 0.7 && free(x, z, 1.0)) { const r2 = rnd(); if (r2 < 0.35) bush(x, z); else if (r2 < 0.55) tree(x, z, 0.8); else if (r2 < 0.7) strip(x, z, faceYaw(1, (rnd() - 0.5) * 0.3)); else if (r2 < 0.85) tuft(x, z); else fence(x, z, faceYaw(1, (rnd() - 0.5) * 0.4)); }
-        else if (u < 0.3 && free(x, z, 0.6)) { if (u < 0.08) sheep(x, z); else tuft(x, z); }
+    // ---- 8. the unfinished map: white engraved pieces standing in the margin, torn scraps lifting ------------------------
+    onStatus('map');
+    {
+      const wD = { w: 3.4, d: 3.2, wallH: 3.6, roofH: 2.4 };
+      const whiteHouse = K.houseDesign('white', { ...wD, scheme: K.SCHEMES[5], gablePaint: PR.paintEngravedWall({ cols: 1 }), roofPaint: PR.paintEngravedRoof() });
+      // the white house's front wall too: re-print it engraved
+      whiteHouse.front = K.print(P2.shape.rect(wD.w, wD.wallH), PR.paintEngravedWall({ cols: 2 }), { folds: ['bottom', 'left', 'right'] });
+      const tPts = K.treeV[0].pts, tMats = K.print(tPts, PR.paintEngravedTree(), { back: 'mirror' });
+      const scrapV = [0, 1, 2, 3].map((i) => { const r2 = P2.rng(90 + i), w = 2 + r2() * 2.4, hh = 1.4 + r2() * 1.6; const pts = P2.roughen([[-w / 2, 0], [w / 2, 0], [w * 0.4, hh * 0.8], [0, hh], [-w * 0.45, hh * 0.7]], r2, { amp: 0.04, tear: 0.02 }); return { pts, mats: K.print(pts, PR.paintScrap(), { back: 'mirror', folds: [] }) }; });
+      for (let i = 0; i < EDGE.length; i += 5) {
+        const [ex, ez] = EDGE[i], a = rnd() * Math.PI * 2, d = 2 + rnd() * 10, x = ex + Math.cos(a) * d, z = ez + Math.sin(a) * d;
+        if (!inMap(x, z) || TRACK.dist(x, z) < 3 || !free(x, z, 1.6) || (inSea(x, z) && z < 70)) continue;
+        const u = rnd();
+        if (u < 0.18) houseAt(whiteHouse, x, z, (rnd() - 0.5) * 0.5, { chimney: false });
+        else if (u < 0.45) { const h = H.popup(tPts, null, { materials: tMats, x, z, cross: true, scale: between(0.8, 1.05) }); keep(x, z, 1.8); put(h, x, z, { white: true }); }
+        else if (u < 0.85) { const V = pick(scrapV); const h = H.popup(V.pts, null, { materials: V.mats, x, z, yaw: camYaw() * 2 }); keep(x, z, 1.4); put(h, x, z, { scrap: 0.25 + rnd() * 0.4 }); }
+        await step();
       }
-      await step();
     }
-  }
-  // river banks: bushes and reeds of flowers
-  for (let i = 0; i < RIVER.length; i += 4) {
-    const [x, z] = RIVER[i];
-    for (const sd of [-1, 1]) { const bx = x + sd * (4.2 + rnd() * 1.5), bz = z + (rnd() - 0.5) * 2; if (ground(bx, bz, 0.2) && free(bx, bz, 1.2) && rnd() < 0.5) bush(bx, bz, 0.8); }
-  }
-  await tick();
+    // big blurred pieces close to the lens are the train camera's own (the line is dressed close on both sides)
+    await tick();
 
-  // ---- 8. the unfinished map: white engraved pieces standing in the margin, torn scraps lifting ------------------------
-  onStatus('map');
-  {
-    const wD = { w: 3.4, d: 3.2, wallH: 3.6, roofH: 2.4 };
-    const whiteHouse = K.houseDesign('white', { ...wD, scheme: K.SCHEMES[5], gablePaint: PR.paintEngravedWall({ cols: 1 }), roofPaint: PR.paintEngravedRoof() });
-    // the white house's front wall too: re-print it engraved
-    whiteHouse.front = K.print(P2.shape.rect(wD.w, wD.wallH), PR.paintEngravedWall({ cols: 2 }), { folds: ['bottom', 'left', 'right'] });
-    const tPts = K.treeV[0].pts, tMats = K.print(tPts, PR.paintEngravedTree(), { back: 'mirror' });
-    const scrapV = [0, 1, 2, 3].map((i) => { const r2 = P2.rng(90 + i), w = 2 + r2() * 2.4, hh = 1.4 + r2() * 1.6; const pts = P2.roughen([[-w / 2, 0], [w / 2, 0], [w * 0.4, hh * 0.8], [0, hh], [-w * 0.45, hh * 0.7]], r2, { amp: 0.04, tear: 0.02 }); return { pts, mats: K.print(pts, PR.paintScrap(), { back: 'mirror', folds: [] }) }; });
-    for (let i = 0; i < EDGE.length; i += 5) {
-      const [ex, ez] = EDGE[i], a = rnd() * Math.PI * 2, d = 2 + rnd() * 10, x = ex + Math.cos(a) * d, z = ez + Math.sin(a) * d;
-      if (!inMap(x, z) || TRACK.dist(x, z) < 3 || !free(x, z, 1.6) || (inSea(x, z) && z < 70)) continue;
-      const u = rnd();
-      if (u < 0.18) houseAt(whiteHouse, x, z, (rnd() - 0.5) * 0.5, { chimney: false });
-      else if (u < 0.45) { const h = H.popup(tPts, null, { materials: tMats, x, z, cross: true, scale: between(0.8, 1.05) }); keep(x, z, 1.8); put(h, x, z, { white: true }); }
-      else if (u < 0.85) { const V = pick(scrapV); const h = H.popup(V.pts, null, { materials: V.mats, x, z, yaw: camYaw() * 2 }); keep(x, z, 1.4); put(h, x, z, { scrap: 0.25 + rnd() * 0.4 }); }
-      await step();
-    }
-  }
-  // big blurred pieces close to the lens are the train camera's own (the line is dressed close on both sides)
-  await tick();
+  };
 
   // ---- 9. life: steam, smoke, birds, butterflies, grazing, floating; fireflies at night --------------------------------
-  onStatus('life');
-  const life = createLife({ scene, camera: H.camera, heroHeight: 3.6, seed: 41, wind: [0.9, -0.42], box: { w: 40, d: 34, h: 6 } });
-  const smoke = life.puffs({ at: LIFE.chimneys.filter((_, i) => i % 7 === 3).slice(0, 5), perEmitter: 2, life: 4.5, rise: 0.42, size: [0.2, 0.42], colors: ['#f6ecd8', '#efe2c8'] });
-  const birds = life.flock({ size: 5, height: 3.4, every: 22, cross: 14, colors: ['#f6f1e6', '#e9e2d4'] });
-  const butterflies = life.flyers({ count: 14, colors: ['#fff3dc', '#f2c34a', '#e8738c'], anchors: LIFE.flowers.filter((_, i) => i % 9 === 0).slice(0, 12), roam: 1.6 });
-  const fireflies = life.flyers({ count: 60, glow: 1, size: 0.16, colors: ['#ffe08a', '#fff2b0'], anchors: RIVER.filter((_, i) => i % 14 === 0).map(([x, z]) => [x, z]), roam: 2.6, height: [0.4, 1.6], day: 0, night: 1 });
-  const clouds = life.cloudShadows({ count: 4 });
-  for (const h of LIFE.floaters) life.critter(h.group, { behaviour: 'float', roam: 0.8 });
-  for (const h of LIFE.grazers.slice(0, 24)) life.critter(h.group, { behaviour: 'graze', roam: 0.9 });
-  void smoke; void birds; void butterflies; void fireflies; void clouds;
+  // made once the rest of the world has grown (its chimneys, flowers and flocks are there to anchor it)
+  let life = { update() {}, setNight() {}, reset() {} }, nightNow = 0;
+  const makeLife = () => {
+    const L = createLife({ scene, camera: H.camera, heroHeight: 3.6, seed: 41, wind: [0.9, -0.42], box: { w: 40, d: 34, h: 6 } });
+    L.puffs({ at: LIFE.chimneys.filter((_, i) => i % 7 === 3).slice(0, 5), perEmitter: 2, life: 4.5, rise: 0.42, size: [0.2, 0.42], colors: ['#f6ecd8', '#efe2c8'] });
+    L.flock({ size: 5, height: 3.4, every: 22, cross: 14, colors: ['#f6f1e6', '#e9e2d4'] });
+    L.flyers({ count: 14, colors: ['#fff3dc', '#f2c34a', '#e8738c'], anchors: LIFE.flowers.filter((_, i) => i % 9 === 0).slice(0, 12), roam: 1.6 });
+    L.flyers({ count: 60, glow: 1, size: 0.16, colors: ['#ffe08a', '#fff2b0'], anchors: RIVER.filter((_, i) => i % 14 === 0).map(([x, z]) => [x, z]), roam: 2.6, height: [0.4, 1.6], day: 0, night: 1 });
+    L.cloudShadows({ count: 4 });
+    for (const h of LIFE.floaters) L.critter(h.group, { behaviour: 'float', roam: 0.8 });
+    for (const h of LIFE.grazers.slice(0, 24)) L.critter(h.group, { behaviour: 'graze', roam: 0.9 });
+    L.reset(H.target); L.setNight(nightNow);
+    life = L;
+  };
   // the engine's steam: paper puffs left behind along the line (a trail, not a plume stuck to the chimney)
   const steam = makeSteam(scene, H);
 
@@ -353,7 +372,7 @@ export async function buildWorld({ quality = 'high', reduced = false, onStatus =
   const mood = { from: 'day', to: 'day', k: 0, cur: 0, target: 0 };   // 0 golden, 1 dusk, 2 night
   const moodAt = (v) => (v <= 1 ? ['day', 'dusk', v] : ['dusk', 'night', v - 1]);
   let moodV = 0, moodGoal = 0;
-  const applyMood = (v) => { const [a, b, k] = moodAt(v); H.mixMood(a, b, THREE.MathUtils.smootherstep(k, 0, 1)); life.setNight(Math.max(0, Math.min(1, v - 0.6))); steam.setNight(v); };
+  const applyMood = (v) => { const [a, b, k] = moodAt(v); H.mixMood(a, b, THREE.MathUtils.smootherstep(k, 0, 1)); nightNow = Math.max(0, Math.min(1, v - 0.6)); life.setNight(nightNow); steam.setNight(v); };
   void mood;
 
   const drive = { fn: null };
@@ -397,8 +416,9 @@ export async function buildWorld({ quality = 'high', reduced = false, onStatus =
 
   // the reveal choreography: fold everything flat (nearest last), the map comes back over the ground; then the
   // colour spreads from the train and each piece rises as it arrives
+  let grown = null;
   const api = {
-    H, THREE, train, cam, pieces, sets, picks, focus, heads, screens,
+    H, THREE: { Vector2: THREE.Vector2, Vector3: THREE.Vector3, Raycaster: THREE.Raycaster }, train, cam, pieces, sets, picks, focus, heads, screens,
     focusStop(i) { const b = focus[i]; if (b) cam.go('frame', b); },
     set driver(fn) { drive.fn = fn; },
     set quiet(v) { drive.quiet = v; },   // the camera is on a piece: no steam across it
@@ -414,12 +434,28 @@ export async function buildWorld({ quality = 'high', reduced = false, onStatus =
       set.slice().sort((a, b) => Math.hypot(a.x - train.pos.x, a.z - train.pos.z) - Math.hypot(b.x - train.pos.x, b.z - train.pos.z)).forEach((h, k) => H.fold(h, true, 0.25 + k * 0.16));
     },
     get revealing() { return reveal.busy; },
+    /** Grow the rest of the world (town, hills, orchards, margin, life) in small slices while the ride runs; each slice's
+     *  pieces rise as it is placed (silently: a few hundred flaps would drown the ride). Resolves when all is there. */
+    grow() {
+      if (grown) return grown;
+      grown = (async () => {
+        budget = 8; fresh = []; last = performance.now();
+        const raise = () => { const now = fresh.splice(0); now.forEach((p, k) => { if (!reveal.busy) p.h.set(p.scrap ?? 1, Math.min(0.5, k * 0.01) + p.h.jit); }); };
+        onYield = raise;
+        await growRest();
+        raise(); onYield = null; fresh = null;
+        makeLife();
+        budget = 24;
+      })();
+      return grown;
+    },
     get time() { return window.__papercraft?.time ?? 0; },
     /** Boards past the first stops print after the page is live: printNext(want) prints the pending board nearest beat
-     *  `want`; printThrough(i) every pending board up to beat i; printAround(i) those of beats i-1..i+1 (a jump's goal). */
-    printNext(want = 0) { return H.printNext((tags) => { let best = 0, bs = Infinity; tags.forEach((t, k) => { const d = Math.abs(t - want) + (t < want - 1 ? 50 : 0); if (d < bs) { bs = d; best = k; } }); return best; }); },
-    printThrough(i) { H.printAll((t) => t <= i); },
-    printAround(i) { H.printAll((t) => t >= i - 1 && t <= i + 1); },
+     *  `want`; printThrough(i) every pending board up to beat i; printAround(i) those of beats i-1..i+1 (a jump's goal).
+     *  ready(beat): false while a board's picture is still downloading (it waits; printNext returns the count left). */
+    printNext(want = 0, ready = () => true) { return H.printNext((tags) => { let best = -1, bs = Infinity; tags.forEach((t, k) => { if (!ready(t)) return; const d = Math.abs(t - want) + (t < want - 1 ? 50 : 0); if (d < bs) { bs = d; best = k; } }); return best; }); },
+    printThrough(i, ready = () => true) { H.printAll((t) => t <= i && ready(t)); },
+    printAround(i, ready = () => true) { H.printAll((t) => t >= i - 1 && t <= i + 1 && ready(t)); },
     get pendingPrints() { return H.pendingPrints; },
     setMood(v) { moodGoal = v; },
     jumpMood(v) { moodGoal = moodV = v; applyMood(v); },

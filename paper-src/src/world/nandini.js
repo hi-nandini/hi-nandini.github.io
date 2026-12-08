@@ -20,7 +20,7 @@ const INK = '#1d140c', BOARD = '#f2c22e';
 // ---- drawing helpers (shape units, y up) -----------------------------------------------------------------------------
 /** An image into the box (x, y) bottom-left, w x h, cropped to cover it. */
 function imgAt(g, im, x, y, w, h) {
-  if (!im) { g.fillStyle = C.stoneB; g.fillRect(x, y, w, h); return; }
+  if (!im || im.ok === false) { g.fillStyle = C.stoneB; g.fillRect(x, y, w, h); return; }   // ok: false, a picture still on its way
   const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, a = w / h;
   let sw = iw, sh = ih; if (iw / ih > a) sw = ih * a; else sh = iw / a;
   g.save(); g.translate(x, y + h); g.scale(1, -1); g.drawImage(im, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, w, h); g.restore();

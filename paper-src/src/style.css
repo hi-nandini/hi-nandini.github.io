@@ -2,6 +2,8 @@
 @font-face { font-family: "Big Shoulders"; src: url("./fonts/big-shoulders-800-latin.woff2") format("woff2"); font-weight: 800; font-display: swap; }
 @font-face { font-family: "Zilla Slab"; src: url("./fonts/zilla-slab-500-latin.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Zilla Slab"; src: url("./fonts/zilla-slab-600-latin.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+/* Tiro Devanagari Hindi, cut to the letters this page uses (add a word in Hindi: re-cut it, see README) */
+@font-face { font-family: "Tiro Devanagari Hindi"; src: url("./fonts/tiro-devanagari-hindi-subset.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0900-097F, U+200C-200D, U+25CC; }
 
 :root {
   --ink: #3a2416;
