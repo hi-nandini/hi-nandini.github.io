@@ -1,455 +1,294 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Nandini · Geography graduate & UPSC aspirant</title>
-  <meta name="description" content="Nandini: B.A. Geography (Honours) graduate from Bokaro, Jharkhand, preparing for the UPSC Civil Services, working toward an end to child labour in hazardous sectors." />
-  <meta name="theme-color" content="#efe3c8" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="Nandini · Geography graduate & UPSC aspirant" />
-  <meta property="og:description" content="From Bokaro Steel City to the UPSC Civil Services, with one North Star: no child in hazardous work. Hop on her paper railway for the whole story." />
-  <meta property="og:url" content="https://hi-nandini.github.io/" />
-  <meta property="og:image" content="https://hi-nandini.github.io/assets/og-nandini.jpg" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="A paper-craft steam train pulls into Platform 1, where a hand-cut board with Nandini's photo reads: Namaste, I'm Nandini." />
-  <meta property="og:site_name" content="Nandini" />
-  <meta property="og:locale" content="en_IN" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://hi-nandini.github.io/assets/og-nandini.jpg" />
-  <meta name="twitter:title" content="Nandini · Geography graduate &amp; UPSC aspirant" />
-  <meta name="twitter:description" content="From Bokaro Steel City to the UPSC Civil Services, with one North Star: no child in hazardous work. Hop on her paper railway for the whole story." />
-  <link rel="canonical" href="https://hi-nandini.github.io/" />
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-  <link rel="preload" href="assets/fonts/alegreya-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="assets/fonts/marcellus-latin-400.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/style.css" />
-  <script>
-    // Theme before paint, so the page never flashes the wrong paper.
-    (function () {
-      var t = null;
-      try { t = localStorage.getItem('theme'); } catch (e) {}
-      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
-      document.documentElement.classList.add('js');
-    })();
-  </script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#b9c15c">
+  <title>Nandini · a paper railway</title>
+  <meta name="description" content="Ride Nandini's paper railway: a Geography graduate on her way to the UPSC Civil Services, whose North Star is ending child labour in hazardous work. Every stop on the line is a chapter.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://hi-nandini.github.io/">
+  <meta property="og:title" content="All aboard Nandini’s paper railway 🚂">
+  <meta property="og:description" content="Hop on a hand-cut paper train through her story: Bokaro Steel City, school, the UPSC dream, ten books and a paper cinema playing her favourite trailers. A two-minute ride.">
+  <meta property="og:image" content="https://hi-nandini.github.io/assets/og-nandini.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A paper-craft steam train pulls into Platform 1, where a hand-cut board with Nandini's photo reads: Namaste, I'm Nandini.">
+  <meta property="og:site_name" content="Nandini">
+  <meta property="og:locale" content="en_IN">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://hi-nandini.github.io/assets/og-nandini.jpg">
+  <meta name="twitter:title" content="All aboard Nandini’s paper railway 🚂">
+  <meta name="twitter:description" content="Hop on a hand-cut paper train through her story: Bokaro Steel City, school, the UPSC dream, ten books and a paper cinema playing her favourite trailers. A two-minute ride.">
+  <link rel="canonical" href="https://hi-nandini.github.io/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="/paper/still-1440.webp" media="(min-width: 700px)" fetchpriority="high">
+  <link rel="preload" as="image" href="/paper/still-390.webp" media="(max-width: 699px)" fetchpriority="high">
+  <script type="module" crossorigin src="/paper/assets/index-Dy5WE1P0.js"></script>
+  <link rel="stylesheet" crossorigin href="/paper/assets/index-Ck8GBkvG.css">
 </head>
 <body>
-  <!-- Shared cut-paper pieces, used by the landscape and the icons -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-    <defs>
-      <symbol id="sal" viewBox="0 0 60 90" overflow="visible">
-        <path class="trunk cut" d="M27 88 L28 52 L24 44 L28 46 L30 38 L32 46 L36 42 L32 52 L33 88 Z" />
-        <path class="crown cut" d="M30 6 C40 4 48 12 46 20 C55 22 58 32 52 39 C56 47 48 55 40 52 C36 58 24 58 20 52 C11 55 4 47 8 39 C2 32 6 22 14 20 C12 12 20 4 30 6 Z" />
-        <path class="crown-lit" d="M18 22 C22 14 32 12 38 16 C30 16 24 20 22 28 Z" />
-        <g class="leaves">
-          <path d="M20 30 q4 -6 8 0 q-4 6 -8 0Z" /><path d="M32 22 q4 -6 8 0 q-4 6 -8 0Z" />
-          <path d="M36 36 q4 -6 8 0 q-4 6 -8 0Z" /><path d="M16 42 q4 -6 8 0 q-4 6 -8 0Z" />
-          <path d="M27 44 q4 -6 8 0 q-4 6 -8 0Z" /><path d="M42 26 q3 -5 6 0 q-3 5 -6 0Z" />
-        </g>
-      </symbol>
-      <symbol id="tuft" viewBox="0 0 30 20" overflow="visible">
-        <path class="tuft cut" d="M2 20 L6 6 L9 14 L12 2 L15 13 L19 4 L21 14 L25 7 L28 20 Z" />
-      </symbol>
-      <symbol id="bloom" viewBox="0 0 16 16" overflow="visible">
-        <g class="bloom cut"><circle cx="8" cy="3.5" r="3.2"/><circle cx="12.3" cy="6.8" r="3.2"/><circle cx="10.6" cy="11.8" r="3.2"/><circle cx="5.4" cy="11.8" r="3.2"/><circle cx="3.7" cy="6.8" r="3.2"/></g>
-        <circle class="bloom-eye" cx="8" cy="8" r="2.3"/>
-      </symbol>
-      <symbol id="star" viewBox="-50 -50 100 100" overflow="visible">
-        <path class="star cut" d="M0 -46 L12 -15 L44 -14 L19 6 L28 38 L0 20 L-28 38 L-19 6 L-44 -14 L-12 -15 Z" />
-        <!-- every second facet a tone darker: a folded star -->
-        <path class="star-fold" d="M0 -46 L12 -15 L0 0 Z M44 -14 L19 6 L0 0 Z M28 38 L0 20 L0 0 Z M-28 38 L-19 6 L0 0 Z M-44 -14 L-12 -15 L0 0 Z" />
-      </symbol>
-    </defs>
-  </svg>
+  <div id="stage" aria-hidden="true">
+    <picture>
+      <source media="(max-width: 699px)" srcset="/paper/still-390.webp">
+      <img id="still" src="/paper/still-1440.webp" alt="" width="1440" height="900" fetchpriority="high" decoding="async">
+    </picture>
+    <video id="film" muted playsinline preload="none" tabindex="-1"></video>
+  </div>
 
-  <a class="skip" href="#about">Skip to content</a>
+  <!-- the line: where you are on the ride; every stop is a link -->
+  <nav class="rail" aria-label="Stops on the line">
+    <ol>
+      <li><a href="#top"><i></i><span>Boarding</span></a></li>
+      <li><a href="#about"><i></i><span>About me</span></a></li>
+      <li><a href="#journey"><i></i><span>Milestones</span></a></li>
+      <li><a href="#north-star"><i></i><span>North Star</span></a></li>
+      <li><a href="#books"><i></i><span>Bookstall</span></a></li>
+      <li><a href="#walks"><i></i><span>Nature walks</span></a></li>
+      <li><a href="#stage-sec"><i></i><span>On stage</span></a></li>
+      <li><a href="#watch"><i></i><span>Now showing</span></a></li>
+      <li><a href="#contact"><i></i><span>Terminus</span></a></li>
+    </ol>
+    <p class="now" aria-live="polite"></p>
+  </nav>
 
-  <!-- ============ HERO ============ -->
-  <header class="hero" id="top">
-    <div class="contours" aria-hidden="true"></div>
-    <div class="wrap hero-grid">
-      <div class="hero-text">
-        <h1>Namaste, I'm <span class="name">Nandini</span><span class="name-hi dev" lang="hi">नंदिनी</span></h1>
-        <p class="lede">I studied the land in Geography Honours, and I'm now preparing for the UPSC Civil Services, with one goal that keeps me going: no child should have to work in a mine, a kiln or a factory.</p>
-        <ul class="chips" aria-label="At a glance">
-          <li class="chip">UPSC aspirant</li>
-          <li class="chip">Geography graduate</li>
-          <li class="chip">Reader</li>
-          <li class="chip">Nature walker</li>
+  <main class="line">
+    <!-- 0 · the boarding pass -->
+    <section class="stop hero" id="top" aria-labelledby="name">
+      <article class="ticket pass">
+        <header class="pass-head"><span>Platform 1</span><span class="dev" lang="hi">प्लेटफ़ॉर्म १</span><span class="blink">Now boarding</span></header>
+        <div class="pass-body">
+          <figure class="mug"><img data-src="/assets/me.jpg" alt="Portrait of Nandini" width="800" height="1000"><figcaption>Passenger</figcaption></figure>
+          <div class="pass-name">
+            <p class="hello">Namaste, I'm</p>
+            <h1 id="name">Nandini</h1>
+            <p class="name-hi dev" lang="hi">नंदिनी</p>
+          </div>
+        </div>
+        <p class="lede">A Geography graduate on my way to the <mark>UPSC Civil Services</mark>, steering by one star: <mark>no child in a mine, a kiln or a factory.</mark></p>
+        <dl class="fields">
+          <div><dt>Class</dt><dd>B.A. Geography (Hons)</dd></div>
+          <div><dt>Destination</dt><dd>Civil Services</dd></div>
+          <div><dt>Carrying</dt><dd>10 books, a yoga mat</dd></div>
+        </dl>
+        <div class="tear" aria-hidden="true"></div>
+        <footer class="pass-foot">
+          <a class="board" href="#about">Board the train <span aria-hidden="true">↓</span></a>
+          <p class="tip">Scroll, and the train moves with you. Everything you see on the line, you can tap.</p>
+        </footer>
+      </article>
+    </section>
+
+    <!-- 1 · about -->
+    <section class="stop" id="about" aria-labelledby="about-h">
+      <article class="ticket card">
+        <p class="no"><b>Stop I</b><span class="dev" lang="hi">परिचय</span><span>About me</span></p>
+        <h2 id="about-h">Geography taught me to read a place.</h2>
+        <p class="big">Its rivers, soils and towns, and the people whose lives they shape.</p>
+        <p>My school years were in <strong>Bokaro Steel City</strong>, where I studied Humanities at Bokaro Ispat Senior Secondary School. My degree took me to <strong>Dhanbad</strong>, the coal capital of India, for a B.A. in Geography (Honours). Now I want to put that way of seeing to work in public service.</p>
+        <p class="sub">Off the clock, you'll find me</p>
+        <ul class="kit">
+          <li><svg viewBox="0 0 40 40" aria-hidden="true"><path class="f1" d="M5 20h30v3c0 7-6 11-12 11h-6C11 34 5 30 5 23z"/><path class="f2" d="M3 18h34v3H3z"/><path class="st" d="M14 6q-3 3 0 6t0 6M20 4q-3 3 0 6t0 6M26 6q-3 3 0 6t0 6"/></svg>Cooking</li>
+          <li><svg viewBox="0 0 40 40" aria-hidden="true"><path class="f3" d="M14 8l20-4v22a5 4 0 1 1-4-4V11l-12 2.5V31a5 4 0 1 1-4-4z"/></svg>Music</li>
+          <li><svg viewBox="0 0 40 40" aria-hidden="true"><path class="f2" d="M4 8h32v21H4z"/><path class="f4" d="M7 11h26v15H7z"/><path class="f1" d="M20 24c-7-5-6-10-3-10 2 0 3 2 3 2s1-2 3-2c3 0 4 5-3 10z"/><path class="f2" d="M14 32h12v3H14z"/></svg>K-dramas</li>
+          <li><svg viewBox="0 0 40 40" aria-hidden="true"><path class="f2" d="M5 16h30v19H5z"/><path class="f3" d="M4 8l30-5 1 7-30 5z"/><path class="st" d="M10 7l4 6M18 6l4 6M26 4l4 6"/></svg>Movies</li>
+          <li><svg viewBox="0 0 40 40" aria-hidden="true"><path class="f5" d="M20 3c9 5 13 15 8 24-3 5-6 8-8 10-2-2-5-5-8-10C7 18 11 8 20 3z"/><path class="st" d="M20 8v29M20 16l6-4M20 23l7-4M20 16l-6-4M20 23l-7-4"/></svg>Nature walks</li>
+          <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="f1" cx="20" cy="8" r="4"/><path class="f3" d="M20 13c-2 6-2 10 0 14 2-4 2-8 0-14zM6 22c6-2 10-1 14 5-6 1-10 0-14-5zM34 22c-6-2-10-1-14 5 6 1 10 0 14-5z"/><path class="f2" d="M8 32h24v3H8z"/></svg>Yoga</li>
         </ul>
-      </div>
-
-      <!-- A cut-paper shadow box of the Chota Nagpur plateau (the art is 1000 wide; the box shows its middle),
-           with her portrait mounted upright on its front edge -->
-      <figure class="diorama" aria-label="A cut-paper landscape of Jharkhand: layered hills, sal forest, a river, a village school, a kite and a folded paper star">
-        <div class="box">
-          <div class="layer l-back">
-            <svg viewBox="0 0 1000 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-              <rect class="sky" width="1000" height="440" />
-              <path class="cloud cut" d="M270 130 c-2 -16 18 -24 28 -14 c6 -18 34 -18 40 0 c14 -6 26 6 20 18 c10 4 6 16 -4 16 h-80 c-12 0 -14 -16 -4 -20 Z" />
-              <path class="cloud cut" d="M470 92 c-2 -12 14 -18 22 -10 c6 -14 26 -14 30 0 c10 -4 20 4 16 14 c8 4 4 12 -4 12 h-60 c-10 0 -10 -12 -4 -16 Z" />
-              <path class="cloud cut" d="M60 110 c-2 -12 14 -18 22 -10 c6 -14 26 -14 30 0 c10 -4 20 4 16 14 c8 4 4 12 -4 12 h-60 c-10 0 -10 -12 -4 -16 Z" />
-              <path class="cloud cut" d="M850 140 c-2 -16 18 -24 28 -14 c6 -18 34 -18 40 0 c14 -6 26 6 20 18 c10 4 6 16 -4 16 h-80 c-12 0 -14 -16 -4 -20 Z" />
-            </svg>
-          </div>
-          <div class="layer l-star">
-            <svg viewBox="0 0 1000 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-              <defs><radialGradient id="glow"><stop offset="0" class="glow-in" /><stop offset="1" class="glow-out" /></radialGradient></defs>
-              <circle cx="690" cy="110" r="84" fill="url(#glow)" />
-              <use href="#star" x="650" y="70" width="80" height="80" />
-            </svg>
-          </div>
-          <div class="layer l-kite">
-            <svg viewBox="0 0 1000 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-              <g class="kite" transform="translate(70 0)">
-                <path class="string" d="M415 180 C 420 240 450 280 436 340" />
-                <path class="kite-body cut" d="M415 130 L440 158 L415 186 L390 158 Z" />
-                <path class="kite-half" d="M415 130 L440 158 L390 158 Z" />
-                <path class="kite-tail" d="M415 186 q-8 10 0 18 q8 8 0 18" />
-                <path class="kite-bow cut" d="M409 198 l6 4 l-6 4 Z M421 198 l-6 4 l6 4 Z" />
-              </g>
-              <g class="birds">
-                <path class="bird" d="M530 160 q7 -7 14 0 q7 -7 14 0" />
-                <path class="bird b2" d="M568 142 q5 -5 10 0 q5 -5 10 0" />
-              </g>
-            </svg>
-          </div>
-          <div class="layer l-far">
-            <svg viewBox="0 0 1000 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-              <path class="h-far cut" d="M0 236 C80 214 150 212 220 230 C290 248 330 206 400 202 C480 198 530 240 600 232 C680 222 720 196 800 204 C880 212 930 232 1000 222 L1000 440 L0 440 Z" />
-            </svg>
-          </div>
-          <div class="layer l-mid">
-            <svg viewBox="0 0 1000 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-              <path class="h-mid cut" d="M0 280 C80 258 150 262 230 280 C310 298 380 256 460 260 C540 264 600 300 680 288 C760 276 840 258 920 268 C960 273 985 280 1000 278 L1000 440 L0 440 Z" />
-              <use href="#sal" x="70" y="230" width="28" height="42" />
-              <use href="#sal" x="96" y="226" width="30" height="44" />
-              <use href="#sal" x="396" y="236" width="22" height="34" />
-              <use href="#sal" x="432" y="240" width="26" height="38" />
-              <use href="#sal" x="530" y="228" width="26" height="40" />
-              <use href="#sal" x="552" y="222" width="30" height="44" />
-              <use href="#sal" x="720" y="246" width="24" height="36" />
-              <use href="#sal" x="760" y="240" width="22" height="34" />
-              <use href="#sal" x="860" y="226" width="30" height="44" />
-              <use href="#sal" x="890" y="232" width="24" height="38" />
-            </svg>
-          </div>
-          <div class="layer l-forest">
-            <svg viewBox="0 0 1000 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-              <path class="h-forest cut" d="M0 322 C90 300 170 298 250 314 C330 330 400 304 470 306 C560 308 600 300 680 304 C760 308 840 326 920 314 C960 308 985 312 1000 314 L1000 440 L0 440 Z" />
-              <use href="#sal" x="14" y="252" width="44" height="66" />
-              <use href="#sal" x="50" y="244" width="48" height="72" />
-              <use href="#sal" x="150" y="256" width="40" height="60" />
-              <use href="#sal" x="218" y="250" width="46" height="70" />
-              <use href="#sal" x="254" y="262" width="38" height="58" />
-              <use href="#sal" x="436" y="258" width="38" height="56" />
-              <use href="#sal" x="468" y="268" width="32" height="48" />
-              <use href="#sal" x="620" y="240" width="48" height="70" />
-              <use href="#sal" x="660" y="254" width="40" height="58" />
-              <use href="#sal" x="748" y="250" width="46" height="68" />
-              <use href="#sal" x="840" y="258" width="40" height="60" />
-              <use href="#sal" x="930" y="246" width="48" height="70" />
-              <use href="#tuft" x="330" y="300" width="34" height="20" />
-              <use href="#tuft" x="560" y="292" width="30" height="18" />
-            </svg>
-          </div>
-          <div class="layer l-field">
-            <svg viewBox="0 0 1000 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-              <path class="h-field cut" d="M0 366 C140 348 280 356 420 368 C560 380 700 354 840 360 C910 363 960 366 1000 364 L1000 440 L0 440 Z" />
-              <g class="furrows"><path d="M30 392 C150 378 260 384 400 392" /><path d="M40 410 C160 398 280 402 420 410" /><path d="M600 396 C690 386 800 380 960 386" /><path d="M590 414 C700 404 820 398 970 404" /></g>
-              <use href="#tuft" x="380" y="350" width="30" height="18" />
-              <use href="#tuft" x="430" y="356" width="24" height="15" />
-              <use href="#bloom" x="414" y="360" width="12" height="12" />
-              <use href="#tuft" x="860" y="344" width="30" height="18" />
-              <path class="river cut" d="M500 366 C 530 378 500 394 530 408 C 552 418 530 430 550 440 L 486 440 C 470 430 500 418 486 408 C 466 394 496 380 488 366 Z" />
-              <g class="ripples"><path d="M498 396 h14" /><path d="M506 418 h18" /></g>
-              <!-- village school: a folded box with a roof, a door and two windows -->
-              <g class="school" transform="translate(420 2)">
-                <rect class="wall cut" x="150" y="322" width="76" height="44" />
-                <path class="roof cut" d="M142 324 L188 298 L234 324 Z" />
-                <rect class="door" x="181" y="340" width="14" height="26" />
-                <rect class="win cut" x="160" y="334" width="12" height="11" />
-                <rect class="win cut" x="204" y="334" width="12" height="11" />
-                <path class="pole" d="M240 366 V292" />
-                <rect class="flag-s" x="240" y="292" width="20" height="4" />
-                <rect class="flag-w" x="240" y="296" width="20" height="4" />
-                <rect class="flag-g" x="240" y="300" width="20" height="4" />
-                <circle class="flag-c" cx="250" cy="298" r="1.4" />
-              </g>
-            </svg>
-          </div>
-          <div class="layer l-front">
-            <svg viewBox="0 0 1000 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-              <path class="h-front cut" d="M0 410 C100 396 200 402 300 414 C400 426 480 402 580 404 C680 406 760 420 860 412 C920 408 960 410 1000 412 L1000 440 L0 440 Z" />
-              <use href="#tuft" x="60" y="390" width="34" height="22" />
-              <use href="#tuft" x="236" y="394" width="28" height="18" />
-              <use href="#tuft" x="604" y="384" width="34" height="22" />
-              <use href="#tuft" x="740" y="392" width="30" height="20" />
-              <use href="#tuft" x="900" y="388" width="34" height="22" />
-              <use href="#bloom" x="284" y="400" width="14" height="14" />
-              <use href="#bloom" x="648" y="392" width="16" height="16" />
-              <use href="#bloom" x="700" y="402" width="12" height="12" />
-              <use href="#bloom" x="120" y="398" width="12" height="12" />
-            </svg>
-          </div>
-          <div class="fibre" aria-hidden="true"></div>
-        </div>
-        <div class="mount">
-          <img src="assets/me.jpg" alt="Portrait of Nandini" width="800" height="1000" fetchpriority="high" onerror="this.parentNode.classList.add('is-empty')" />
-          <div class="monogram" aria-hidden="true"><span>N</span></div>
-        </div>
-        <figcaption class="coords">Chota Nagpur plateau · 23°40′ N, 86°09′ E</figcaption>
-      </figure>
-    </div>
-  </header>
-
-  <main>
-    <!-- ============ ABOUT ============ -->
-    <section class="plate" id="about" aria-labelledby="about-h">
-      <div class="wrap">
-        <p class="plate-no">Plate I</p>
-        <h2 id="about-h">About me</h2>
-        <div class="sheet about fold-in">
-          <p>I'm Nandini, a <strong>B.A. Geography (Honours)</strong> graduate from Binod Bihari Mahto Koyalanchal University, Dhanbad, and an <strong>aspirant of the UPSC Civil Services</strong>.</p>
-          <p>I went to school at Bokaro Ispat Senior Secondary School, Sector 2/C, in Bokaro Steel City. There I reached the finals of the National Children's Science Congress and the Child Rights Congress, and I finished Class 12 in Humanities with 95.4%.</p>
-          <p>Geography taught me to read a place: its rivers, soils and towns, and the people whose lives they shape. I want to put that to work in public service.</p>
-          <p>Away from my books, you'll usually find me cooking, out on a nature walk, on a yoga mat, or one episode deep into a K-drama.</p>
-        </div>
-      </div>
+        <p class="look"><span>On the line</span>Six little alcoves by the track, one for each of these, with me in every one. Tap one.</p>
+      </article>
     </section>
 
-    <!-- ============ NORTH STAR ============ -->
-    <section class="plate star-plate" id="north-star" aria-labelledby="star-h">
-      <div class="wrap">
-        <p class="plate-no">Plate II</p>
-        <div class="sheet night fold-in">
-          <div class="night-star" aria-hidden="true"><svg viewBox="-50 -50 100 100"><use href="#star" x="-50" y="-50" width="100" height="100" /></svg></div>
-          <p class="label">My North Star</p>
-          <h2 id="star-h">A childhood free from hazardous work.</h2>
-          <p class="big">My North Star goal is to eradicate child labour, particularly in hazardous sectors: the mines, brick kilns, firework units and workshops where a child's health is traded for a day's wage.</p>
-          <p>The question isn't new to me. In Class 10 I was a finalist at the Child Rights Congress. Now I'm preparing for the civil services, because I want to work on it from inside the system that makes and enforces the rules.</p>
-          <ul class="facts">
-            <li class="fact"><span class="num">138<small>million</small></span><span>children were in child labour worldwide in 2024.</span></li>
-            <li class="fact"><span class="num">54<small>million</small></span><span>of them were in hazardous work that harms their health, safety or development.</span></li>
-            <li class="fact"><span class="num">10.1<small>million</small></span><span>children aged 5–14 were working in India at the 2011 Census.</span></li>
-          </ul>
-          <p class="law">Since its 2016 amendment, India's Child and Adolescent Labour Act bars children under 14 from all work, and adolescents under 18 from hazardous occupations and processes. The law is clear. The work is in making it true on the ground.</p>
-          <p class="sources">Sources: <a href="https://www.unicef.org/press-releases/despite-progress-child-labour-still-affects-138-million-children-globally-ilo-unicef">ILO &amp; UNICEF, Global Estimates 2024 (2025)</a> · <a href="https://www.ilo.org/publications/fact-sheet-child-labour-india">ILO fact sheet, Child labour in India</a></p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ JOURNEY ============ -->
-    <section class="plate" id="journey" aria-labelledby="journey-h">
-      <div class="wrap">
-        <p class="plate-no">Plate III</p>
-        <h2 id="journey-h">The route so far</h2>
-        <ol class="route">
-          <li class="stop fold-in">
-            <span class="pin" aria-hidden="true">1</span>
-            <div class="sheet card">
-              <p class="when">2019 · Class 10</p>
-              <h3>Bokaro Ispat Senior Secondary School</h3>
-              <p class="where">Sector 2/C, Bokaro Steel City · CBSE</p>
-              <ul class="ticks">
-                <li>Finalist, <strong>National Children's Science Congress</strong></li>
-                <li>Finalist, <strong>Child Rights Congress</strong></li>
-              </ul>
-            </div>
+    <!-- 2 · the North Star -->
+    <section class="stop" id="journey" aria-labelledby="journey-h">
+      <article class="ticket card">
+        <p class="no"><b>Stop II</b><span class="dev" lang="hi">सफ़र</span><span>The route so far</span></p>
+        <h2 id="journey-h">Milestones, so far.</h2>
+        <ol class="miles">
+          <li>
+            <span class="stone"><i>Class 10</i>2019</span>
+            <div><h3>Bokaro Ispat Senior Secondary School</h3><p class="where">Sector 2/C, Bokaro Steel City · CBSE</p><p>Finalist at the <strong>National Children's Science Congress</strong> and at the <strong>Child Rights Congress</strong>.</p></div>
           </li>
-          <li class="stop fold-in">
-            <span class="pin" aria-hidden="true">2</span>
-            <div class="sheet card">
-              <p class="when">2021 · Class 12</p>
-              <h3>Bokaro Ispat Senior Secondary School</h3>
-              <p class="where">Humanities · Sociology, Political Science, Geography</p>
-              <p class="score"><span>95.40%</span> overall</p>
-            </div>
+          <li>
+            <span class="stone"><i>Class 12</i>2021</span>
+            <div><h3>Humanities, 95.40%</h3><p class="where">Sociology, Political Science, Geography · same school</p></div>
           </li>
-          <li class="stop fold-in">
-            <span class="pin" aria-hidden="true">3</span>
-            <div class="sheet card with-seal">
-              <img class="seal" src="assets/logos/bbmku.png" alt="Binod Bihari Mahto Koyalanchal University seal" width="64" height="68" loading="lazy" />
-              <p class="when">Undergraduate</p>
-              <h3>B.A. Geography (Honours)</h3>
-              <p class="where">Binod Bihari Mahto Koyalanchal University, Dhanbad</p>
-              <p class="score"><span>7.31</span> CGPA</p>
-              <ul class="ticks">
-                <li>Hosted the <strong>induction</strong> and <strong>farewell</strong> ceremonies</li>
-                <li>Gave speeches on Republic Day, Independence Day, Teachers' Day and at our teachers' farewell</li>
-              </ul>
-            </div>
+          <li>
+            <span class="stone"><i>B.A. Hons</i>Geog.</span>
+            <div><img class="seal" data-src="/assets/logos/bbmku.png" alt="Binod Bihari Mahto Koyalanchal University seal" width="64" height="68"><h3>B.A. Geography (Honours), CGPA 7.31</h3><p class="where">Binod Bihari Mahto Koyalanchal University, Dhanbad</p><p>Hosted our <strong>induction</strong> and <strong>farewell</strong> ceremonies.</p></div>
           </li>
-          <li class="stop fold-in now">
-            <span class="pin" aria-hidden="true"><svg viewBox="-50 -50 100 100"><use href="#star" x="-50" y="-50" width="100" height="100" /></svg></span>
-            <div class="sheet card">
-              <p class="when">Now</p>
-              <h3>Preparing for the UPSC Civil Services</h3>
-              <p class="where">Reading the map one chapter at a time.</p>
-            </div>
+          <li class="next">
+            <span class="stone"><i>Next</i>UPSC</span>
+            <div><h3>Preparing for the Civil Services</h3><p class="where">Reading the map one chapter at a time.</p></div>
           </li>
         </ol>
-      </div>
+        <p class="look"><span>On the line</span>My school and my college stand by the rails, and round the bend, a study lamp under the board for the next station. Tap one.</p>
+      </article>
     </section>
 
-    <!-- ============ ON STAGE ============ -->
-    <section class="plate" id="stage" aria-labelledby="stage-h">
-      <div class="wrap">
-        <p class="plate-no">Plate IV</p>
-        <h2 id="stage-h">Behind the mic</h2>
-        <p class="intro">I like the moment just before a speech, when a hall goes quiet. Some of the stages I've had the chance to hold:</p>
-        <div class="stage-grid">
-          <div class="sheet card fold-in">
-            <p class="label">Hosted</p>
-            <ul class="tags"><li>Induction ceremony</li><li>Farewell ceremony</li></ul>
+    <!-- 5 · postcards -->
+    <section class="stop" id="north-star" aria-labelledby="star-h">
+      <article class="ticket card night">
+        <svg class="star" viewBox="0 0 64 64" aria-hidden="true"><path class="s-a" d="M32 3 L39.5 23.5 L61 24.5 L44 38 L50 59 L32 47 L14 59 L20 38 L3 24.5 L24.5 23.5 Z"/><path class="s-b" d="M32 3 L32 47 L14 59 L20 38 L3 24.5 L24.5 23.5 Z"/></svg>
+        <p class="no"><b>Stop III</b><span class="dev" lang="hi">ध्रुव तारा</span><span>My North Star</span></p>
+        <h2 id="star-h">No child in a mine, a kiln or a factory.</h2>
+        <p class="big">That's the light I steer by: ending child labour, especially in hazardous work, where a child's health is traded for a day's wage.</p>
+        <p>The question isn't new to me. In Class 10 I was a finalist at the <strong>Child Rights Congress</strong>. Now I'm preparing for the civil services, to work on it from inside the system that makes and enforces the rules.</p>
+        <ul class="counts">
+          <li><b data-count="138">138</b><small>million</small><span>children in child labour worldwide, 2024</span></li>
+          <li><b data-count="54">54</b><small>million</small><span>of them in hazardous work</span></li>
+          <li><b data-count="10.1">10.1</b><small>million</small><span>working children aged 5–14 in India, Census 2011</span></li>
+        </ul>
+        <div class="rulebook">
+          <p class="rb-h">The rulebook</p>
+          <p>Since 2016, India's Child and Adolescent Labour Act bars children under 14 from all work, and teenagers under 18 from hazardous jobs. The law is clear. The work is in making it true on the ground.</p>
+        </div>
+        <p class="src">Sources: <a href="https://www.unicef.org/press-releases/despite-progress-child-labour-still-affects-138-million-children-globally-ilo-unicef">ILO &amp; UNICEF, 2025</a> · <a href="https://www.ilo.org/publications/fact-sheet-child-labour-india">ILO, Child labour in India</a></p>
+        <p class="look"><span>On the line</span>Night has fallen, and a paper star lantern is lit beside the track.</p>
+      </article>
+    </section>
+
+    <!-- 3 · the bookstall -->
+    <section class="stop" id="books" aria-labelledby="books-h">
+      <article class="ticket card">
+        <p class="no"><b>Stop IV</b><span class="dev" lang="hi">पुस्तकें</span><span>Bookstall</span></p>
+        <h2 id="books-h">Ten books that rode with me.</h2>
+        <p>From Premchand's villages to a mind that won't stop overthinking. Tap a cover.</p>
+        <ul class="covers">
+          <li><button type="button" data-full="/assets/covers/ikigai.jpg" data-cap="Ikigai · Héctor García &amp; Francesc Miralles"><img data-src="/assets/covers/ikigai.jpg" alt="Cover of Ikigai"><b>Ikigai</b><span>García &amp; Miralles</span></button></li>
+          <li><button type="button" data-full="/assets/covers/manifest.jpg" data-cap="Manifest · Roxie Nafousi"><img data-src="/assets/covers/manifest.jpg" alt="Cover of Manifest"><b>Manifest</b><span>Roxie Nafousi</span></button></li>
+          <li><button type="button" data-full="/assets/covers/surrounded-by-idiots.jpg" data-cap="Surrounded by Idiots · Thomas Erikson"><img data-src="/assets/covers/surrounded-by-idiots.jpg" alt="Cover of Surrounded by Idiots"><b>Surrounded by Idiots</b><span>Thomas Erikson</span></button></li>
+          <li><button type="button" data-full="/assets/covers/dear-stranger.jpg" data-cap="Dear Stranger, I Know How You Feel · Ashish Bagrecha"><img data-src="/assets/covers/dear-stranger.jpg" alt="Cover of Dear Stranger, I Know How You Feel"><b>Dear Stranger, I Know How You Feel</b><span>Ashish Bagrecha</span></button></li>
+          <li><button type="button" data-full="/assets/covers/the-alchemist.jpg" data-cap="The Alchemist · Paulo Coelho"><img data-src="/assets/covers/the-alchemist.jpg" alt="Cover of The Alchemist"><b>The Alchemist</b><span>Paulo Coelho</span></button></li>
+          <li><button type="button" data-full="/assets/covers/gaban.jpg" data-cap="गबन Gaban · Premchand"><img data-src="/assets/covers/gaban.jpg" alt="Cover of Gaban"><b><span class="dev" lang="hi">गबन</span> Gaban</b><span>Premchand</span></button></li>
+          <li><button type="button" data-full="/assets/covers/godaan.jpg" data-cap="गोदान Godaan · Premchand"><img data-src="/assets/covers/godaan.jpg" alt="Cover of Godaan"><b><span class="dev" lang="hi">गोदान</span> Godaan</b><span>Premchand</span></button></li>
+          <li><button type="button" data-full="/assets/covers/wings-of-fire.jpg" data-cap="Wings of Fire · A.P.J. Abdul Kalam"><img data-src="/assets/covers/wings-of-fire.jpg" alt="Cover of Wings of Fire"><b>Wings of Fire</b><span>A.P.J. Abdul Kalam</span></button></li>
+          <li><button type="button" data-full="/assets/covers/pride-and-prejudice.jpg" data-cap="Pride and Prejudice · Jane Austen"><img data-src="/assets/covers/pride-and-prejudice.jpg" alt="Cover of Pride and Prejudice"><b>Pride and Prejudice</b><span>Jane Austen</span></button></li>
+          <li><button type="button" data-full="/assets/covers/art-of-not-overthinking.jpg" data-cap="The Art of Not Overthinking · Shaurya Kapoor"><img data-src="/assets/covers/art-of-not-overthinking.jpg" alt="Cover of The Art of Not Overthinking"><b>The Art of Not Overthinking</b><span>Shaurya Kapoor</span></button></li>
+        </ul>
+        <p class="look"><span>On the line</span>The same ten are on the station bookstall in the pine wood. Point at a cover there.</p>
+      </article>
+    </section>
+
+    <!-- 4 · milestones -->
+    <section class="stop" id="walks" aria-labelledby="walks-h">
+      <article class="ticket card">
+        <p class="no"><b>Stop V</b><span class="dev" lang="hi">प्रकृति</span><span>Nature walks</span></p>
+        <h2 id="walks-h">Postcards from my walks.</h2>
+        <p>Small things I stopped for. They're up on easels in the flower hills too; tap one to see it bigger.</p>
+        <ul class="cards">
+          <li><button type="button" data-full="/assets/photos/sunrise.jpg" data-cap="A small flower, a big sunrise"><img data-src="/assets/photos/sunrise.jpg" alt="A small white flower held up against the rising sun"><span>A small flower, a big sunrise</span></button></li>
+          <li><button type="button" data-full="/assets/photos/rose-sun.jpg" data-cap="Morning rose"><img data-src="/assets/photos/rose-sun.jpg" alt="A pink rose held up in morning light against blurred trees"><span>Morning rose</span></button></li>
+          <li><button type="button" data-full="/assets/photos/crab.jpg" data-cap="A crab by the water's edge"><img data-src="/assets/photos/crab.jpg" alt="A small red crab on wet mud by the water's edge"><span>A crab by the water's edge</span></button></li>
+          <li><button type="button" data-full="/assets/photos/rose-dusk.jpg" data-cap="Rose at dusk"><img data-src="/assets/photos/rose-dusk.jpg" alt="A deep red rose held up under a canopy of trees at dusk"><span>Rose at dusk</span></button></li>
+          <li><button type="button" data-full="/assets/photos/rose-palm.jpg" data-cap="In full bloom"><img data-src="/assets/photos/rose-palm.jpg" alt="A red rose resting in an open palm"><span>In full bloom</span></button></li>
+          <li><button type="button" data-full="/assets/photos/rose-leaf.jpg" data-cap="Fresh from the garden"><img data-src="/assets/photos/rose-leaf.jpg" alt="A rose held between fingers beside a green leaf"><span>Fresh from the garden</span></button></li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- 6 · on stage: an announcement board -->
+    <section class="stop" id="stage-sec" aria-labelledby="stage-h">
+      <article class="ticket card">
+        <p class="no"><b>Stop VI</b><span class="dev" lang="hi">मंच</span><span>On stage</span></p>
+        <p class="announce"><span class="dev" lang="hi">यात्रीगण कृपया ध्यान दें</span><span>Your attention, please</span></p>
+        <h2 id="stage-h">I like the hush just before a speech.</h2>
+        <div class="flap" role="table" aria-label="Stages I've held">
+          <div role="row" class="flap-h"><span role="columnheader">Role</span><span role="columnheader">Occasion</span></div>
+          <div role="row"><span role="cell">Hosted</span><span role="cell">Induction ceremony</span></div>
+          <div role="row"><span role="cell">Hosted</span><span role="cell">Farewell ceremony</span></div>
+          <div role="row"><span role="cell">Speech</span><span role="cell">Republic Day</span></div>
+          <div role="row"><span role="cell">Speech</span><span role="cell">Independence Day</span></div>
+          <div role="row"><span role="cell">Speech</span><span role="cell">Teachers' Day</span></div>
+          <div role="row"><span role="cell">Speech</span><span role="cell">Teachers' farewell</span></div>
+        </div>
+        <p class="look"><span>On the line</span>That's me at the podium, on the stage by the track.</p>
+      </article>
+    </section>
+
+    <!-- 7 · now showing -->
+    <section class="stop" id="watch" aria-labelledby="watch-h">
+      <article class="ticket card">
+        <p class="no"><b>Stop VII</b><span class="dev" lang="hi">सिनेमा</span><span>Now showing</span></p>
+        <h2 id="watch-h">Eight I'd hand you a ticket for.</h2>
+        <p>The town lamps are coming on. Every one of these is worth an evening; the hoardings by the line are showing them all.</p>
+        <ul class="posters">
+          <li><button type="button" data-full="/assets/posters/3-idiots.jpg" data-cap="3 Idiots · Film · 2009"><img data-src="/assets/posters/3-idiots.jpg" alt="Poster of 3 Idiots"><b>3 Idiots</b><span>Film · 2009</span></button></li>
+          <li><button type="button" data-full="/assets/posters/descendants-of-the-sun.jpg" data-cap="Descendants of the Sun · K-drama · 2016"><img data-src="/assets/posters/descendants-of-the-sun.jpg" alt="Poster of Descendants of the Sun"><b>Descendants of the Sun</b><span>K-drama · 2016</span></button></li>
+          <li><button type="button" data-full="/assets/posters/mother-india.jpg" data-cap="Mother India · Film · 1957"><img data-src="/assets/posters/mother-india.jpg" alt="Poster of Mother India"><b>Mother India</b><span>Film · 1957</span></button></li>
+          <li><button type="button" data-full="/assets/posters/the-odyssey.jpg" data-cap="The Odyssey · Film · 2026"><img data-src="/assets/posters/the-odyssey.jpg" alt="Poster of The Odyssey"><b>The Odyssey</b><span>Film · 2026</span></button></li>
+          <li><button type="button" data-full="/assets/posters/super-30.jpg" data-cap="Super 30 · Film · 2019"><img data-src="/assets/posters/super-30.jpg" alt="Poster of Super 30"><b>Super 30</b><span>Film · 2019</span></button></li>
+          <li><button type="button" data-full="/assets/posters/12th-fail.jpg" data-cap="12th Fail · Film · 2023"><img data-src="/assets/posters/12th-fail.jpg" alt="Poster of 12th Fail"><b>12th Fail</b><span>Film · 2023</span></button></li>
+          <li><button type="button" data-full="/assets/posters/lagaan.jpg" data-cap="Lagaan · Film · 2001"><img data-src="/assets/posters/lagaan.jpg" alt="Poster of Lagaan"><b>Lagaan</b><span>Film · 2001</span></button></li>
+          <li><button type="button" data-full="/assets/posters/dangal.jpg" data-cap="Dangal · Film · 2016"><img data-src="/assets/posters/dangal.jpg" alt="Poster of Dangal"><b>Dangal</b><span>Film · 2016</span></button></li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- 8 · the terminus: a postcard -->
+    <section class="stop" id="contact" aria-labelledby="contact-h">
+      <article class="ticket card postcard">
+        <p class="no"><b>Terminus</b><span class="dev" lang="hi">नंदिनी</span><span>Back where we started</span></p>
+        <div class="pc">
+          <div class="pc-msg">
+            <h2 id="contact-h">Write to me?</h2>
+            <p>Want to talk about the UPSC grind, swap a book, argue about the best K-drama, or share an idea for keeping children in school and out of work? I'd love to hear from you, and I'll write back.</p>
+            <p class="sign">With warmth,<br><span>Nandini</span></p>
           </div>
-          <div class="sheet card fold-in">
-            <p class="label">Spoke on</p>
-            <ul class="tags"><li>Republic Day</li><li>Independence Day</li><li>Teachers' Day</li><li>Farewell for our teachers</li></ul>
+          <div class="pc-addr">
+            <span class="stamp-pc" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 8 L38 25 L56 26 L42 37 L47 55 L32 45 L17 55 L22 37 L8 26 L26 25 Z"/></svg></span>
+            <span class="pm" aria-hidden="true">Terminus<br>नंदिनी</span>
+            <p class="to">To</p>
+            <p class="addr">Nandini<br>github.com/hi-nandini</p>
+            <a class="send" href="https://github.com/hi-nandini" rel="me noopener" target="_blank">Write on GitHub</a>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- ============ BOOKSHELF ============ -->
-    <section class="plate" id="books" aria-labelledby="books-h">
-      <div class="wrap">
-        <p class="plate-no">Plate V</p>
-        <h2 id="books-h">On my bookshelf</h2>
-        <p class="intro">Ten books I've read, from Premchand's villages to a mind that won't stop overthinking.</p>
-        <div class="bookcase fold-in">
-          <ul class="shelf" aria-label="Bookshelf, top row">
-            <li class="book" style="--c:#b4553a;--h:94%;--w:58px"><span class="t">Ikigai</span><span class="a">García &amp; Miralles</span></li>
-            <li class="book" style="--c:#4f8a8b;--h:84%;--w:52px"><span class="t">Manifest</span><span class="a">Roxie Nafousi</span></li>
-            <li class="book" style="--c:#e0a33a;--h:100%;--w:62px;--ink:#3b2418"><span class="t">Surrounded by Idiots</span><span class="a">Thomas Erikson</span></li>
-            <li class="book" style="--c:#7b5a8c;--h:88%;--w:60px"><span class="t">Dear Stranger, I Know How You Feel</span><span class="a">Ashish Bagrecha</span></li>
-            <li class="book" style="--c:#c9862a;--h:82%;--w:54px;--ink:#3b2418"><span class="t">The Alchemist</span><span class="a">Paulo Coelho</span></li>
-          </ul>
-          <ul class="shelf" aria-label="Bookshelf, bottom row">
-            <li class="book" style="--c:#6d7d46;--h:90%;--w:56px"><span class="t"><span lang="hi" class="dev">गबन</span> Gaban</span><span class="a">Prem&shy;chand</span></li>
-            <li class="book" style="--c:#8e3b2a;--h:98%;--w:60px"><span class="t"><span lang="hi" class="dev">गोदान</span> Godaan</span><span class="a">Prem&shy;chand</span></li>
-            <li class="book" style="--c:#2f5d7c;--h:86%;--w:58px"><span class="t">Wings of Fire</span><span class="a">A.P.J. Abdul Kalam</span></li>
-            <li class="book" style="--c:#c98374;--h:94%;--w:60px;--ink:#3b2418"><span class="t">Pride and Prejudice</span><span class="a">Jane Austen</span></li>
-            <li class="book" style="--c:#5e6c8a;--h:80%;--w:56px"><span class="t">The Art of Not Overthinking</span><span class="a">Shaurya Kapoor</span></li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ WATCHLIST ============ -->
-    <section class="plate" id="watch" aria-labelledby="watch-h">
-      <div class="wrap">
-        <p class="plate-no">Plate VI</p>
-        <h2 id="watch-h">Films &amp; dramas I recommend</h2>
-        <p class="intro">Grab a ticket. Every one of these is worth an evening.</p>
-        <ul class="tickets">
-          <li class="ticket fold-in" style="--c:#b4553a"><span class="stub">Admit one</span><span class="tt">3 Idiots</span><span class="meta">Film · 2009</span></li>
-          <li class="ticket fold-in" style="--c:#4f8a8b"><span class="stub">Admit one</span><span class="tt">Descendants of the Sun</span><span class="meta">K-drama · 2016</span></li>
-          <li class="ticket fold-in" style="--c:#8e3b2a"><span class="stub">Admit one</span><span class="tt">Mother India</span><span class="meta">Film · 1957</span></li>
-          <li class="ticket fold-in" style="--c:#2f5d7c"><span class="stub">Admit one</span><span class="tt">The Odyssey</span><span class="meta">Film · 2026</span></li>
-          <li class="ticket fold-in" style="--c:#c9862a"><span class="stub">Admit one</span><span class="tt">Super 30</span><span class="meta">Film · 2019</span></li>
-          <li class="ticket fold-in" style="--c:#6d7d46"><span class="stub">Admit one</span><span class="tt">12th Fail</span><span class="meta">Film · 2023</span></li>
-          <li class="ticket fold-in" style="--c:#a4512f"><span class="stub">Admit one</span><span class="tt">Lagaan</span><span class="meta">Film · 2001</span></li>
-          <li class="ticket fold-in" style="--c:#7b5a8c"><span class="stub">Admit one</span><span class="tt">Dangal</span><span class="meta">Film · 2016</span></li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- ============ NATURE WALKS ============ -->
-    <section class="plate" id="walks" aria-labelledby="walks-h">
-      <div class="wrap">
-        <p class="plate-no">Plate VII</p>
-        <h2 id="walks-h">From my nature walks</h2>
-        <p class="intro">Small things I stopped for. Tap a print to see it bigger.</p>
-        <ul class="prints">
-          <li class="print fold-in" style="--r:-2.5deg"><button type="button" data-full="assets/photos/sunrise.jpg"><img src="assets/photos/sunrise.jpg" alt="A small white flower held up against the rising sun" loading="lazy" width="1000" height="1270" /><span class="cap">A small flower, a big sunrise</span></button></li>
-          <li class="print fold-in" style="--r:2deg"><button type="button" data-full="assets/photos/rose-sun.jpg"><img src="assets/photos/rose-sun.jpg" alt="A pink rose held up in morning light against blurred trees" loading="lazy" width="1000" height="1290" /><span class="cap">Morning rose</span></button></li>
-          <li class="print fold-in" style="--r:-1.5deg"><button type="button" data-full="assets/photos/crab.jpg"><img src="assets/photos/crab.jpg" alt="A small red crab on wet mud by the water's edge" loading="lazy" width="1000" height="1272" /><span class="cap">A crab by the water's edge</span></button></li>
-          <li class="print fold-in" style="--r:2.5deg"><button type="button" data-full="assets/photos/rose-dusk.jpg"><img src="assets/photos/rose-dusk.jpg" alt="A deep red rose held up under a canopy of trees at dusk" loading="lazy" width="1000" height="929" /><span class="cap">Rose at dusk</span></button></li>
-          <li class="print fold-in" style="--r:-2deg"><button type="button" data-full="assets/photos/rose-palm.jpg"><img src="assets/photos/rose-palm.jpg" alt="A red rose resting in an open palm" loading="lazy" width="1000" height="1276" /><span class="cap">In full bloom</span></button></li>
-          <li class="print fold-in" style="--r:1.5deg"><button type="button" data-full="assets/photos/rose-leaf.jpg"><img src="assets/photos/rose-leaf.jpg" alt="A rose held between fingers beside a green leaf" loading="lazy" width="1000" height="1286" /><span class="cap">Fresh from the garden</span></button></li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- ============ OFF THE CLOCK ============ -->
-    <section class="plate" id="life" aria-labelledby="life-h">
-      <div class="wrap">
-        <p class="plate-no">Plate VIII</p>
-        <h2 id="life-h">Off the clock</h2>
-        <ul class="hobbies">
-          <li class="hobby fold-in">
-            <svg viewBox="0 0 64 64" aria-hidden="true"><path class="i-steam" d="M24 10 q-4 5 0 10 q4 5 0 10 M34 8 q-4 5 0 10 q4 5 0 10 M44 10 q-4 5 0 10 q4 5 0 10"/><path class="i-a cut" d="M8 34 H56 V40 C56 50 48 56 40 56 H24 C16 56 8 50 8 40 Z"/><path class="i-b cut" d="M4 32 H60 V36 H4 Z"/><path class="i-lit" d="M12 40 C12 46 16 50 22 52 C16 52 12 48 12 40Z"/></svg>
-            <span>Cooking</span>
-          </li>
-          <li class="hobby fold-in">
-            <svg viewBox="0 0 64 64" aria-hidden="true"><path class="i-c cut" d="M24 14 L52 8 V44 A8 7 0 1 1 46 38 V18 L28 22 V50 A8 7 0 1 1 22 44 V14 Z"/><path class="i-lit" d="M26 16 L50 11 L50 14 L26 19 Z"/></svg>
-            <span>Music</span>
-          </li>
-          <li class="hobby fold-in">
-            <svg viewBox="0 0 64 64" aria-hidden="true"><path class="i-b cut" d="M6 14 H58 V46 H6 Z"/><path class="i-d" d="M11 19 H53 V41 H11 Z"/><path class="i-a cut" d="M32 38 C20 30 22 22 27 22 C30 22 32 25 32 26 C32 25 34 22 37 22 C42 22 44 30 32 38 Z"/><path class="i-b cut" d="M22 50 H42 V54 H22 Z"/></svg>
-            <span>K-dramas</span>
-          </li>
-          <li class="hobby fold-in">
-            <svg viewBox="0 0 64 64" aria-hidden="true"><path class="i-b cut" d="M8 26 H56 V54 H8 Z"/><path class="i-c cut" d="M6 14 L54 6 L56 16 L8 24 Z"/><path class="i-stripe" d="M14 13 L20 22 M26 11 L32 20 M38 9 L44 18"/><path class="i-lit" d="M12 30 H52 V33 H12 Z"/></svg>
-            <span>Movies</span>
-          </li>
-          <li class="hobby fold-in">
-            <svg viewBox="0 0 64 64" aria-hidden="true"><path class="i-e cut" d="M32 6 C46 14 52 30 44 44 C40 52 34 56 32 58 C30 56 24 52 20 44 C12 30 18 14 32 6 Z"/><path class="i-vein" d="M32 12 V56 M32 24 L42 18 M32 34 L44 28 M32 44 L42 40 M32 24 L22 18 M32 34 L20 28 M32 44 L22 40"/></svg>
-            <span>Nature walks</span>
-          </li>
-          <li class="hobby fold-in">
-            <svg viewBox="0 0 64 64" aria-hidden="true"><path class="i-a cut" d="M32 10 C38 18 38 30 32 40 C26 30 26 18 32 10 Z"/><path class="i-c cut" d="M32 40 C22 36 14 28 12 18 C22 20 30 28 32 40 Z"/><path class="i-c cut" d="M32 40 C42 36 50 28 52 18 C42 20 34 28 32 40 Z"/><path class="i-e cut" d="M32 42 C22 46 12 44 6 38 C16 34 26 36 32 42 Z M32 42 C42 46 52 44 58 38 C48 34 38 36 32 42 Z"/><path class="i-b cut" d="M14 50 H50 V54 H14 Z"/></svg>
-            <span>Yoga</span>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- ============ CONTACT ============ -->
-    <section class="plate" id="contact" aria-labelledby="contact-h">
-      <div class="wrap">
-        <p class="plate-no">Plate IX</p>
-        <div class="sheet letter fold-in">
-          <div class="stamp" aria-hidden="true"><div class="stamp-face"><svg viewBox="-50 -50 100 100"><use href="#star" x="-50" y="-50" width="100" height="100" /></svg><span class="stamp-top">Bokaro</span><span class="stamp-val">827001</span></div></div>
-          <div class="postmark" aria-hidden="true"><span>Bokaro Steel City</span><span>Jharkhand</span></div>
-          <h2 id="contact-h">Get in touch</h2>
-          <p class="big">Want to talk about the UPSC grind, swap a book recommendation, argue about the best K-drama, or share an idea for keeping children in school and out of work?</p>
-          <p>I'd love to hear from you. Drop me a note and I'll write back.</p>
-          <ul class="links">
-            <li><a class="btn" href="https://github.com/hi-nandini" rel="me noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>GitHub</a></li>
-          </ul>
-          <p class="sign">With warmth,<br /><span class="sig">Nandini</span></p>
-        </div>
-      </div>
+        <p class="end"><button type="button" class="again" id="again">Ride again ↺</button><a href="/plain/">See the plain version</a></p>
+      </article>
+      <p class="foot">The world is <a href="https://github.com/xikhar/papercraft">papercraft</a>'s Folded Earth, cut and printed in code. Covers and posters belong to their publishers and studios.</p>
     </section>
   </main>
 
-  <footer class="foot">
-    <p>Cut, folded and glued together from paper and code · © <span id="yr">2026</span> Nandini · <a href="/paper/">Ride the paper railway</a></p>
-  </footer>
-
-  <!-- Bottom bar: home, light / dark, and the paper railway version -->
-  <nav class="dock" aria-label="Page">
-    <a class="dock-btn" href="#top" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h5v-5h3v5h5V10"/></svg></a>
-    <button class="dock-btn" type="button" id="theme" aria-label="Switch between day and night paper"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
-    <a class="dock-btn" href="/paper/" aria-label="The paper railway version" title="The paper railway version"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="12" rx="2"/><path d="M5 10h14M9 16l-3 4M15 16l3 4M8 13h.01M16 13h.01"/></svg></a>
-  </nav>
-
-  <!-- Lightbox: a sheet that slides up -->
-  <div class="viewer" id="viewer" hidden>
-    <div class="viewer-sheet" role="dialog" aria-modal="true" aria-label="Photo">
-      <img alt="" />
-      <p class="cap"></p>
-      <button type="button" class="btn close">Close</button>
+  <a class="ticket other" href="/plain/">Plain<span class="long">&nbsp;version</span></a>
+  <!-- the ticket strip: where the train is, what to do here -->
+  <div class="hud" id="hud" aria-live="polite">
+    <div class="hud-main">
+      <p class="hud-no"><b>Platform 1</b><span class="dev" lang="hi">नंदिनी</span><span>Nandini</span></p>
+      <p class="hud-name">Namaste, I'm Nandini</p>
+      <p class="hud-tip">Printing her world…</p>
+      <div class="hud-chips" hidden></div>
+    </div>
+    <div class="hud-acts">
+      <button type="button" class="hud-btn-r hud-play" aria-label="Pause the ride"><i>❚❚</i></button>
+      <button type="button" class="hud-btn-r hud-nextb" aria-label="Next stop"><i>›</i></button>
+      <button type="button" class="hud-btn-r hud-sound" aria-pressed="false" aria-label="Turn the sound on"><i>🔈</i></button>
+      <button type="button" class="hud-btn-r hud-text" aria-label="Read it as text"><i>Aa</i></button>
     </div>
   </div>
 
-  <script src="assets/js/main.js" defer></script>
+  <dialog class="sheet" id="sheet" aria-label="Nandini's railway, as text">
+    <button type="button" class="close" aria-label="Close">×</button>
+    <div class="sheet-in"></div>
+  </dialog>
+
+  <div class="peek" id="peek" aria-hidden="true"></div>
+  <div class="bubble" id="bubble" aria-live="polite"><span></span></div>
+  <div class="bb" id="bb" aria-hidden="true"><div class="bb-in"><div class="bb-post"></div><div class="bb-v" data-k="0"></div><div class="bb-v" data-k="1"></div><div class="bb-glass"></div><span class="bb-cta">▶ Tap for sound</span></div></div>
+  <div class="hl" id="hl" aria-hidden="true"></div>
+
+  <dialog class="viewer" id="viewer" aria-label="Picture">
+    <button type="button" class="close" aria-label="Close">×</button>
+    <div class="v-media"></div>
+    <img alt="">
+    <p class="cap"></p>
+    <p class="blurb"></p>
+    <p class="v-links"></p>
+  </dialog>
+
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+  <noscript><p class="ticket noscript">The live railway needs JavaScript. The picture behind is a still of it.</p></noscript>
 </body>
 </html>

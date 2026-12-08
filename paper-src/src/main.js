@@ -159,7 +159,7 @@ function caption(i, transit) {
     if (b.link) chips += `<a class="chip" href="${b.link.href}" target="_blank" rel="noopener">${esc(b.link.label)} ↗</a>`;
     if (b.film) chips += `<button class="chip chip-watch" type="button" data-film="${b.i}">▶ Watch the trailer</button>`;
     if (b.kind === 'hobby' && b.i === 5) chips += `<span class="chip-q">And you?</span>${YOURS.map(([e, n], k) => `<button class="chip chip-you" type="button" data-k="${k}" aria-label="${n}" title="${n}">${e}</button>`).join('')}`;
-    if (i === LAST) chips += '<a class="chip chip-main" href="https://github.com/hi-nandini">Write to me ↗</a><button class="chip chip-again" type="button">↺ Ride again</button><a class="chip" href="/">Plates version</a>';
+    if (i === LAST) chips += '<a class="chip chip-main" href="https://github.com/hi-nandini">Write to me ↗</a><button class="chip chip-again" type="button">↺ Ride again</button><a class="chip" href="/plain/">Plain version</a>';
     hudChips.innerHTML = chips; hudChips.hidden = !chips;
   }
   hud.classList.remove('flip'); void hud.offsetWidth; hud.classList.add('flip');
