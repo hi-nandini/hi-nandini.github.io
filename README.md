@@ -11,3 +11,10 @@ Nandini's personal website, a single static page in a cut-paper style. GitHub Pa
 Run it locally with `python3 -m http.server`, then open http://localhost:8000.
 
 Fonts: Alegreya and Marcellus (SIL Open Font License, see `assets/fonts/OFL.txt`).
+
+## Two versions
+
+- `/` — the paper-plates site (plain HTML, CSS and JS in this folder).
+- `/paper/` — the paper railway: her tickets ride over the live Folded Earth world (three.js r187 and the
+  [papercraft](https://github.com/xikhar/papercraft) kit, from skills-atlas `apps/papercraft`). Source is in
+  `paper-src/`; build it into `paper/` with `cd paper-src && npm install && npm run build`. Commit `paper/`.

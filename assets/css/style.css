@@ -64,20 +64,7 @@
   --dev: "Tiro Devanagari Hindi", "Noto Serif Devanagari", "Kohinoor Devanagari", serif;
 }
 
-/* Night paper: the same plates read under a lamp */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --ground: #1d2232; --sheet: #283046; --sheet-2: #222a3d; --kraft: #5b4a3a;
-    --ink: #f1e6cf; --ink-2: rgb(241 230 207 / .86); --ink-3: rgb(241 230 207 / .68);
-    --accent: #ec9a74; --accent-2: #f2bd57; --teal: #7fb6b3; --sh: 6 8 18; --edge: #1a2030;
-    --sky: #232b42; --cloud: #323b56; --h-far: #3a4560; --h-mid: #34415a; --h-forest: #2e3e4c; --h-field: #6b3f34; --h-front: #56302a;
-    --tree: #2c3d3a; --tree-lit: #46605a; --leaf: #1f2c2b; --trunk: #3a2a22; --river: #4d7c8c; --wall: #b9a98a; --roof: #5d2a22;
-    --star: #f4c25a; --star-fold: #d79a35; --star-glow: rgb(244 194 90 / .22); --cut: #10131d;
-    --cutline: inset 1px 1px 0 rgb(255 255 255 / .06), 0 0 0 1px rgb(0 0 0 / .55), 1px 1px 0 1px rgb(0 0 0 / .6);
-    --contact: 2px 3px 2px rgb(0 0 0 / .45); --cast: 10px 16px 26px rgb(0 0 0 / .35);
-  }
-}
+/* Night paper: the same plates read under a lamp (only when chosen; day paper is the default) */
 :root[data-theme="dark"] {
   color-scheme: dark;
   --ground: #1d2232; --sheet: #283046; --sheet-2: #222a3d; --kraft: #5b4a3a;
@@ -132,7 +119,6 @@ h3 { font-size: 1.32rem; }
   background: url("../contours.svg") center top / 1600px auto no-repeat; opacity: .09;
 }
 :root[data-theme="dark"] .contours { filter: invert(1); opacity: .07; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .contours { filter: invert(1); opacity: .07; } }
 
 .hero-grid { position: relative; display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
 .eyebrow { margin: 0 0 1rem; }
@@ -191,7 +177,6 @@ h1 .name-hi { display: block; font-size: .5em; color: var(--ink-3); margin-top: 
 .glow-in { stop-color: var(--star); stop-opacity: 0; }
 .glow-out { stop-color: var(--star); stop-opacity: 0; }
 :root[data-theme="dark"] .glow-in { stop-opacity: .38; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .glow-in { stop-opacity: .38; } }
 .kite-body { fill: var(--accent); }
 .kite-half { fill: var(--core); opacity: .35; }
 .kite-tail { fill: none; stroke: var(--ink); stroke-width: 1.5; }
@@ -398,10 +383,6 @@ h1 .name-hi { display: block; font-size: .5em; color: var(--ink-3); margin-top: 
 .dock-btn .moon { display: none; }
 :root[data-theme="dark"] .dock-btn .sun { display: none; }
 :root[data-theme="dark"] .dock-btn .moon { display: block; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .dock-btn .sun { display: none; }
-  :root:not([data-theme="light"]) .dock-btn .moon { display: block; }
-}
 
 /* photo viewer: a sheet that slides up */
 .viewer { position: fixed; inset: 0; z-index: 40; background: rgb(18 10 5 / .55); display: grid; place-items: center; padding: 16px; }

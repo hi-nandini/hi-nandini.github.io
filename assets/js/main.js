@@ -5,8 +5,7 @@
   var btn = document.getElementById('theme');
   function current() {
     var t = root.getAttribute('data-theme');
-    if (t) return t;
-    return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    return t === 'dark' ? 'dark' : 'light';
   }
   btn.addEventListener('click', function () {
     var next = current() === 'dark' ? 'light' : 'dark';
