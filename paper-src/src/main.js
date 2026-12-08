@@ -541,7 +541,7 @@ async function boot() {
   document.documentElement.dataset.live = '1';
   wirePicks(canvas);
   window.__folded = { api, buildMs: Math.round(performance.now() - t0) };
-  window.__ride = { go, seek, R, TL, setPlay, _p: players, get playing() { return playing; } };
+  window.__ride = { go, seek, R, TL, setPlay, _p: players, get api() { return api; }, get playing() { return playing; } };
   setPlay(playing);
   document.addEventListener('visibilitychange', () => { if (document.hidden) pc.step(0.0001); else pc.resume(); });
 }
