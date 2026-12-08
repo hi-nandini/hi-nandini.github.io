@@ -22,25 +22,8 @@
     dioIo.observe(dio);
   } else { dio.classList.add('is-up'); }
 
-  // ---- cards fold up from the page as they come into view ----
-  var cards = document.querySelectorAll('.fold-in');
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        var el = e.target;
-        // stagger siblings a little, like pieces rising one after another
-        var sibs = el.parentNode ? Array.prototype.indexOf.call(el.parentNode.children, el) : 0;
-        el.style.transitionDelay = Math.min(sibs, 6) * 0.07 + 's';
-        el.classList.add('is-up');
-        io.unobserve(el);
-        setTimeout(function () { el.style.transitionDelay = ''; }, 1600);
-      });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
-    cards.forEach(function (c) { io.observe(c); });
-  } else {
-    cards.forEach(function (c) { c.classList.add('is-up'); });
-  }
+  // ---- every card is up from the start ----
+  document.querySelectorAll('.fold-in').forEach(function (c) { c.classList.add('is-up'); });
 
   // ---- photo viewer ----
   var viewer = document.getElementById('viewer');

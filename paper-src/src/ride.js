@@ -7,7 +7,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const smooth5 = (x) => { x = clamp(x, 0, 1); return x * x * x * (x * (x * 6 - 15) + 10); };
 export const smoothR = (a, b, x) => smooth5((x - a) / (b - a));
 
-export function makeTimeline({ P, dwell, creep, PRE = 2.8, PRE_U = 12 }) {
+export function makeTimeline({ P, dwell, creep, PRE = 2.2, PRE_U = 12 }) {
   const n = P.length, segs = [];
   let t = 0;
   const v = (i) => (creep[i] > 0 ? (2 * creep[i]) / dwell[i] : 0);   // beta per second while inching through beat i
@@ -18,7 +18,7 @@ export function makeTimeline({ P, dwell, creep, PRE = 2.8, PRE_U = 12 }) {
   for (let i = 0; i < n; i++) {
     A[i] = t; segs.push({ kind: 'dwell', t0: t, t1: t + dwell[i], b0: i - creep[i], b1: i + creep[i], i }); t += dwell[i]; D[i] = t;
     if (i < n - 1) {
-      const d = Math.abs(P[i + 1] - P[i]), tau = Math.max(0.95, 0.52 + 0.4 * Math.sqrt(d), d / 16), b0 = i + creep[i], b1 = i + 1 - creep[i + 1];
+      const d = Math.abs(P[i + 1] - P[i]), tau = Math.max(0.7, 0.36 + 0.3 * Math.sqrt(d), d / 22), b0 = i + creep[i], b1 = i + 1 - creep[i + 1];
       segs.push({ kind: 'travel', t0: t, t1: t + tau, b0, b1, m0: Math.min(v(i) * tau, 2.4 * (b1 - b0)), m1: Math.min(v(i + 1) * tau, 2.4 * (b1 - b0)), i, d }); t += tau;
     }
   }

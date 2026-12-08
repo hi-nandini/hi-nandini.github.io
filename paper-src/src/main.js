@@ -29,7 +29,7 @@ const CH = [
   { id: 'journey', no: 'Stop II', hi: 'सफ़र', en: 'The route so far', mood: 0.25 },
   { id: 'north-star', no: 'Stop III', hi: 'ध्रुव तारा', en: 'My North Star', mood: 2 },
   { id: 'books', no: 'Stop IV', hi: 'पुस्तकें', en: 'Bookstall', mood: 0 },
-  { id: 'walks', no: 'Stop V', hi: 'प्रकृति', en: 'Nature walks', mood: 0 },
+  { id: 'walks', no: 'Stop V', hi: 'प्रकृति', en: 'Nature walks', mood: 0.72 },
   { id: 'stage-sec', no: 'Stop VI', hi: 'मंच', en: 'On stage', mood: 0.7 },
   { id: 'watch', no: 'Stop VII', hi: 'सिनेमा', en: 'Nandini Talkies', mood: 1.35 },
   { id: 'contact', no: 'Terminus', hi: 'नंदिनी', en: 'Back where we started', mood: 0.45 },
@@ -90,7 +90,7 @@ const BEATS = [
   { ch: 3, s: 191, kind: 'stat', num: '138', cap: 'children in child labour', title: '138 million children', line: 'in child labour worldwide in 2024 (ILO and UNICEF, 2025).' },
   { ch: 3, s: 195.5, kind: 'stat', num: '54', cap: 'of them in hazardous work', title: '54 million of them', line: 'in hazardous work that endangers their health, safety or growth.' },
   { ch: 3, s: 200, kind: 'stat', num: '10.1', cap: 'working children in India', title: '10.1 million in India', line: 'working children aged 5–14 (Census of India, 2011).' },
-  ...capsOf('#books').map((c, i) => { const [t, by] = c.split(' · '); const title = t.replace(/^\S+ (?=Ga|Go)/, ''); return { ch: 4, s: 203.5 + i * 3.3, kind: 'book', half: 1.65, i, title, short: SHORT[t] || t, by, line: BOOK_INFO[i] || by, tip: `by ${by}`, link: { href: `https://www.goodreads.com/search?q=${encodeURIComponent(`${title} ${by}`)}`, label: 'Goodreads' } }; }),
+  ...capsOf('#books').map((c, i) => { const [t, by] = c.split(' · '); const title = t.replace(/^\S+ (?=Ga|Go)/, ''); return { ch: 4, s: 203.5 + i * 3.05, kind: 'book', half: 1.55, i, title, short: SHORT[t] || t, by, line: BOOK_INFO[i] || by, tip: `by ${by}`, link: { href: `https://www.goodreads.com/search?q=${encodeURIComponent(`${title} ${by}`)}`, label: 'Goodreads' } }; }),
   ...capsOf('#walks').map((c, i) => ({ ch: 5, s: 280 + i * 3.6, kind: 'photo', half: 2, i, title: c, short: PHOTO_SHORT[i], line: 'From my nature walks.' })),
   { ch: 6, s: 16 + LOOP, kind: 'stage', half: 6, title: 'I like the hush just before a speech', line: "Hosted our induction and farewell; spoke on Republic Day, Independence Day and Teachers' Day." },
   { ch: 7, s: 31 + LOOP, kind: 'cinema', half: 5.5, title: 'Eight I’d hand you a ticket for', line: 'One K-drama, one Hollywood epic and six from home. Their trailers are on the billboard.' },
@@ -107,7 +107,8 @@ const STILL_T = 3;
 const sections = CH.map((c) => document.getElementById(c.id));
 const say = (s) => { if (status) status.textContent = s; };
 let api = null;
-document.querySelectorAll('img[data-src]').forEach((img) => { img.loading = 'lazy'; img.src = img.dataset.src; });
+// the page's own pictures (the text read in the sheet) load when the sheet opens, never at start: the ride's boards use
+// their own small copies
 
 // ---- the pace: how long each beat holds, from how people actually read a screen --------------------------------------
 // A glance takes in the picture (~0.9 s); people skim a caption at ~4-5 words a second and mostly read the title. A run
@@ -117,14 +118,18 @@ const SERIES = new Set(['book', 'photo', 'stat', 'hobby']);
 const speaks = (b) => b.kind === 'hobby' || !!SAY[b.kind];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function dwellOf(b, i) {
-  if (b.kind === 'poster') return 2.7;
-  if (b.kind === 'cinema') return 2.4;
+  if (b.kind === 'poster') return 2.3;
+  if (b.kind === 'cinema') return 2.0;
   if (b.kind === 'end') return 1;
   const w = words(b.title) + 0.8 * words(b.line) + (speaks(b) ? 1.5 : 0);
-  if (i === 0) return 4.6;
-  return SERIES.has(b.kind) ? clamp(0.75 + 0.1 * w, 1.5, 2.5) : clamp(1.0 + 0.13 * w, 2.4, 4.2);
+  if (i === 0) return 4.0;
+  return SERIES.has(b.kind) ? clamp(0.6 + 0.085 * w, 1.25, 2.1) : clamp(0.85 + 0.11 * w, 2.0, 3.6);
 }
 const P = BEATS.map(stopAt);
+// the light: golden by day, dusk at the photos, night under her North Star and its lanterns; between two stops it
+// turns with the train (the scene eases it further, so a jump never snaps the sky)
+const MOOD = BEATS.map((b) => b.mood ?? CH[b.ch].mood);
+const moodOf = (beta) => { if (beta <= 0) return MOOD[0]; const i = Math.min(LAST, Math.floor(beta)), j = Math.min(LAST, i + 1); return MOOD[i] + (MOOD[j] - MOOD[i]) * smooth5(beta - i); };
 // a run is passed without stopping; a big piece is stood at, inching
 const CREEP = BEATS.map((b) => (SERIES.has(b.kind) ? 0.16 : b.kind === 'poster' ? 0.0 : 0.035));
 const DWELL = BEATS.map(dwellOf), TL = makeTimeline({ P, dwell: DWELL, creep: CREEP });
@@ -176,12 +181,17 @@ const R = { clock: 0, pending: 0, seek: null, air: 0, beta: -1, u: P[0] - 12, ho
 let playing = !reduced && Q.get('auto') !== '0';
 let nextRaise = 0, endT = 0, revealed = false, lastCh = -1, lastTravel = null;
 const blocked = () => sheet.open || viewer.open || document.hidden || !live;
+// the boards past the first stops are painted after the ride starts, one at a time in the browser's idle moments,
+// nearest the train (or a jump's goal) first; each is certainly done before it is raised (driver: printThrough)
+function printSoon() { if (api?.pendingPrints) (window.requestIdleCallback ? requestIdleCallback(printOne, { timeout: 300 }) : setTimeout(printOne, 80)); }
+function printOne() { if (!api) return; api.printNext(R.seek ? beatAt(TL.beta(R.seek.to)) : Math.round(R.beta) + 1); printSoon(); }
 function seek(to, { instant = false } = {}) {
   to = clamp(to, 0, TL.end);
   const d = Math.abs(to - R.clock);
+  api?.printAround(beatAt(TL.beta(to)));   // a jump paints where it lands first
   if (instant || reduced || d < 0.05) { R.clock = to; R.seek = null; R.pending = 0; if (api && (instant || reduced)) api.cam.snap(); return; }
   // a hop: quick for a neighbour, longer (and up over the map, fast-forwarding the train) for a far one
-  R.seek = { from: R.clock, to, k: 0, dur: clamp(0.85 + 0.035 * d, 0.85, 3.4), air: smoothR(14, 40, d) };
+  R.seek = { from: R.clock, to, k: 0, dur: clamp(0.7 + 0.028 * d, 0.7, 2.6), air: smoothR(14, 40, d) };
   R.pending = 0;
 }
 const beatAt = (b) => clamp(Math.round(b), 0, LAST);
@@ -223,11 +233,12 @@ function driver(t, dt) {
   R.beta = beta; R.u = u; api.train.s = u;
   if (!R.mapping) api.cam.ride(spec(beta, u));
   api.quiet = Math.abs(beta - Math.round(beta)) < 0.42 && !R.air;
+  if (!R.mapping) api.setMood(moodOf(beta));
   sound?.update(du, api.train.speed);
   // the pieces rise as the train comes up to them (a hop raises everything it passes)
   while (nextRaise <= LAST && (beta > nextRaise - 0.7 || P[nextRaise] - u < 13)) {
     const b = BEATS[nextRaise];
-    if (b.kind !== 'poster' && b.kind !== 'end') { api.raiseSet(nextRaise); if (!R.seek) sound?.flap(0.7); }
+    if (b.kind !== 'poster' && b.kind !== 'end') { api.printThrough(nextRaise); api.raiseSet(nextRaise); if (!R.seek) sound?.flap(0.7); }
     nextRaise++;
   }
 }
@@ -516,8 +527,10 @@ function openFilm(i) { const b = fulls('#watch')[i]; if (b) show(b.dataset.full,
 // ---- the world ---------------------------------------------------------------------------------------------------
 async function boot() {
   const t0 = performance.now();
-  await Promise.race([Promise.all([document.fonts.load('800 100px "Big Shoulders"', 'NANDINI'), document.fonts.load('400 100px "Tiro Devanagari Hindi"', 'नंदिनी'), document.fonts.load('500 100px "Zilla Slab"', 'a'), document.fonts.load('600 100px "Zilla Slab"', 'a')]), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});
-  const [{ buildWorld }, art] = await Promise.all([import('./world/scene.js'), loadArt()]);
+  // the world's code, its pictures and the fonts its boards are lettered in all download at once (started below, as
+  // the page script runs); the boards wait for the fonts, but never more than 2.5 s
+  const fonts = Promise.race([Promise.all([document.fonts.load('800 100px "Big Shoulders"', 'NANDINI'), document.fonts.load('400 100px "Tiro Devanagari Hindi"', 'नंदिनी'), document.fonts.load('500 100px "Zilla Slab"', 'a'), document.fonts.load('600 100px "Zilla Slab"', 'a')]), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});
+  const [{ buildWorld }, art] = await Promise.all([sceneP, artP, fonts]);
   const LINES = { ground: 'Printing the ground', pieces: 'Cutting the cards', landmarks: 'Painting the boards', town: 'Folding the town', hills: 'Stacking the hills', fill: 'Planting the orchards', map: 'Inking the margin', life: 'Lighting the stove', light: 'Setting the light' };
   api = await buildWorld({ quality, reduced, art, stations: BEATS, startS: P[0] - 12, onStatus: (k) => { if (!live) hudTip.textContent = `${LINES[k] || 'Printing her world'}…`; } });
   const canvas = api.H.renderer.domElement;
@@ -529,12 +542,12 @@ async function boot() {
   api.boardsDown();
   pc.resume();
   R.clock = playing ? 0 : centre(0); R.beta = TL.beta(R.clock); R.u = TL.u(R.beta);   // not playing: she is already at the platform
-  api.jumpTrain(R.u); api.cam.ride(spec(R.beta, R.u)); api.cam.snap();
+  api.jumpTrain(R.u); api.cam.ride(spec(R.beta, R.u)); api.cam.snap(); api.jumpMood(moodOf(R.beta));
   api.driver = driver;
   frame(true);
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   canvas.classList.add('on');
-  say(''); live = true; capKey = '';
+  say(''); live = true; capKey = ''; printSoon();
   document.documentElement.dataset.live = '1';
   wirePicks(canvas);
   window.__folded = { api, buildMs: Math.round(performance.now() - t0) };
@@ -621,9 +634,11 @@ function loadImg(src) {
   return new Promise((res) => { const im = new Image(); im.decoding = 'async'; im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
 }
 async function loadArt() {
-  const srcs = (sel) => fulls(sel).map((b) => b.dataset.full);
+  // the boards print from texture-sized copies (assets/t: WebP, a third of the bytes); the viewer opens the full ones
+  const thumb = (src) => src.replace(/^\/assets\/(.*)\.(jpe?g|png)$/, '/assets/t/$1.webp');
+  const srcs = (sel) => fulls(sel).map((b) => thumb(b.dataset.full));
   const [photo, seal, covers, photos, posters] = await Promise.all([
-    loadImg('/assets/me.jpg'), loadImg('/assets/logos/bbmku.png'), Promise.all(srcs('#books').map(loadImg)), Promise.all(srcs('#walks').map(loadImg)), Promise.all(srcs('#watch').map(loadImg)),
+    loadImg('/assets/t/me.webp'), loadImg('/assets/t/logos/bbmku.webp'), Promise.all(srcs('#books').map(loadImg)), Promise.all(srcs('#walks').map(loadImg)), Promise.all(srcs('#watch').map(loadImg)),
   ]);
   return { photo, seal, covers, photos, posters };
 }
@@ -693,5 +708,7 @@ function countUp(root) {
 let booted = false;
 const start = () => { if (booted) return; booted = true; boot().catch((err) => { console.error(err); say(''); hudTip.textContent = 'The live railway could not start here. Read it as text instead.'; }); };
 addEventListener('pointerdown', start, { once: true }); addEventListener('keydown', start, { once: true });
+// downloads start now; the building starts once the still has been painted (two frames), not after the page's load
+const sceneP = import('./world/scene.js'), artP = loadArt();
 if (Q.has('now')) start();
-else addEventListener('load', () => { const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200)); setTimeout(() => idle(start, { timeout: 1200 }), 200); }, { once: true });
+else requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(start, 30)));

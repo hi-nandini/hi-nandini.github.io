@@ -412,8 +412,8 @@ h1 .name-hi { display: block; font-size: .5em; color: var(--ink-3); margin-top: 
 .js .mount { transform: perspective(1100px) rotateX(85deg); opacity: 0; }
 .js .is-up .mount { transform: none; opacity: 1; transition: transform 1.05s .55s var(--paper-up), opacity .15s .55s; }
 
-.js .fold-in { transform: perspective(1000px) rotateX(70deg); transform-origin: 50% 100%; opacity: 0; }
-.js .fold-in.is-up { transform: none; opacity: 1; transition: transform 1s var(--paper-up), opacity .25s; }
+/* every card is on the page from the start (no fold-in on scroll: it made a long page feel slow) */
+.js .fold-in.is-up { transform: none; opacity: 1; }
 .js .print.fold-in.is-up { transform: rotate(var(--r)); }
 .js .ticket.fold-in.is-up:nth-child(odd) { transform: rotate(-1deg); }
 .js .ticket.fold-in.is-up:nth-child(even) { transform: rotate(1.2deg); }
@@ -433,7 +433,11 @@ h1 .name-hi { display: block; font-size: .5em; color: var(--ink-3); margin-top: 
   .diorama { max-width: 640px; width: 100%; margin-inline: auto; }
   .tickets { grid-template-columns: repeat(2, 1fr); }
   .hobbies { grid-template-columns: repeat(3, 1fr); }
-  .facts { grid-template-columns: 1fr; }
+  /* the three numbers stay one compact row on a phone */
+  .facts { gap: 8px; margin: 1.3rem 0; }
+  .fact { padding: .7rem .6rem; font-size: .8rem; line-height: 1.3; align-content: start; }
+  .fact .num { font-size: 1.75rem; }
+  .fact .num small { display: block; margin: .15rem 0 0; font-size: .78rem; }
   .stage-grid { grid-template-columns: 1fr; }
   .bookcase { grid-template-columns: 1fr; max-width: 520px; }
   .shelf + .shelf { margin-top: 18px; }

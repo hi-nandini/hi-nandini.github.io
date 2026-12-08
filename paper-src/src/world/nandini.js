@@ -801,14 +801,15 @@ export function easelCard(photo, cap) {
 // beats: [{ ch, s, kind, ... }] in ride order. Each beat's piece stands on the far side of the rails, parallel to the
 // line and facing the camera; it lies flat until the train reaches it (its set) and the camera frames it (focus). A
 // chapter's beats share a platform edge with lamps and people at its ends.
-export function placeBeats({ H, TRACK, keep, put, art, beats, lampPost, person }) {
+export function placeBeats({ H, TRACK, keep, put, art, beats, lampPost, person, resK = 1, printFirst = Infinity }) {
+  let deferTag = null;   // the beat being placed, once past printFirst: its cards print later (H.printNext), nearest first
   const sets = [], picks = [], focus = [], heads = [], screens = [];
   let head = null, lastH = null;
   const F = (s) => { const q = TRACK.at(s % TRACK.len), t = q.t, n = new THREE.Vector3(-t.z, 0, t.x); if (n.z > 0) n.negate(); let yaw = Math.atan2(-t.z, t.x); if (Math.cos(yaw) < 0) yaw += Math.PI; return { p: q.p, t, n, yaw, sgn: Math.sign(Math.cos(yaw) * t.x - Math.sin(yaw) * t.z) || 1 }; };
   const at = (s, off) => { const f = F(s); return [f.p.x + f.n.x * off, f.p.z + f.n.z * off]; };
   const along = (yaw, lx) => [Math.cos(yaw) * lx, -Math.sin(yaw) * lx];
   const card = (set, piece, x, z, o = {}) => {
-    const h = H.popup(piece.pts, piece.paint, { x, z, yaw: o.yaw ?? null, res: o.res ?? 1.4, cross: o.cross || false, scale: o.scale ?? 1, effects: o.effects ?? null });
+    const h = H.popup(piece.pts, piece.paint, { x, z, yaw: o.yaw ?? null, res: (o.res ?? 1.4) * resK, cross: o.cross || false, scale: o.scale ?? 1, effects: o.effects ?? null, defer: o.defer ?? deferTag });
     H.glowing(h.group); put(h, x, z, { big: true }); if (set) set.push(h);
     if (o.pick) { h.group.userData.pick = o.pick; picks.push(h.group); }
     return h;
@@ -844,7 +845,7 @@ export function placeBeats({ H, TRACK, keep, put, art, beats, lampPost, person }
   });
   let cinema = null;
   beats.forEach((b, bi) => {
-    const set = []; sets.push(set);
+    const set = []; sets.push(set); deferTag = bi >= printFirst ? bi : null;
     let fc = null, screen = null; head = null;
     const her = (id) => ({ kind: 'her', i: bi, id });
     switch (b.kind) {

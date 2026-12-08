@@ -189,7 +189,7 @@ export async function buildWorld({ quality = 'high', reduced = false, onStatus =
   // ---- 5. the town: rows of tall printed houses round the high street --------------------------------------------------
   // ---- Nandini's stops: each one's set (her hoarding, the globe, the star lantern, the bookstall, the milestones, the
   // postcards, the stage, the film hoardings, the pillar box, and a yellow station board), raised as the train pulls in
-  const { sets, picks, focus, heads, screens } = placeBeats({ H, TRACK, keep, put, art, beats: stations, lampPost, person });
+  const { sets, picks, focus, heads, screens } = placeBeats({ H, TRACK, keep, put, art, beats: stations, lampPost, person, resK: lowQ ? 0.72 : 1, printFirst: 3 });   // a phone prints the boards at its own screen's detail
   await tick();
   onStatus('town');
   {
@@ -366,7 +366,7 @@ export async function buildWorld({ quality = 'high', reduced = false, onStatus =
       for (const w of wheels) w.rotation.z = -train.wheel / w.userData.wheel;
       steam.update(t, dt, engine.userData.chimneyTop, drive.quiet ? 0 : Math.abs(train.speed), drive.quiet || Math.abs(train.speed) < 0.3);
       life.update(dt, H.target); reveal.update(t, dt, train.pos);
-      if (Math.abs(moodV - moodGoal) > 1e-4) { const sp = dt / 2.4; moodV += Math.max(-sp, Math.min(sp, moodGoal - moodV)); applyMood(moodV); }
+      if (Math.abs(moodV - moodGoal) > 1e-4) { const sp = dt / 1.2; moodV += Math.max(-sp, Math.min(sp, moodGoal - moodV)); applyMood(moodV); }
       return;
     }
     if (train.goal != null) {   // driven by the page: chase the stop the reader has scrolled to, ease in, ease out
@@ -381,7 +381,7 @@ export async function buildWorld({ quality = 'high', reduced = false, onStatus =
     steam.update(t, dt, engine.userData.chimneyTop, cam.mode === 'frame' ? 0 : Math.abs(train.speed), cam.mode === 'frame');
     life.update(dt, H.target);
     reveal.update(t, dt, train.pos);
-    if (Math.abs(moodV - moodGoal) > 1e-4) { const sp = dt / 2.4; moodV += Math.max(-sp, Math.min(sp, moodGoal - moodV)); applyMood(moodV); }
+    if (Math.abs(moodV - moodGoal) > 1e-4) { const sp = dt / 1.2; moodV += Math.max(-sp, Math.min(sp, moodGoal - moodV)); applyMood(moodV); }
   });
   H.onRestart(() => { train.s = s0; placeTrain(s0); life.reset(H.target); steam.reset(); });
   // the world stands open at t = 0 (cues replay on restart): every hinge up, the map's scraps half lifted
@@ -415,6 +415,12 @@ export async function buildWorld({ quality = 'high', reduced = false, onStatus =
     },
     get revealing() { return reveal.busy; },
     get time() { return window.__papercraft?.time ?? 0; },
+    /** Boards past the first stops print after the page is live: printNext(want) prints the pending board nearest beat
+     *  `want`; printThrough(i) every pending board up to beat i; printAround(i) those of beats i-1..i+1 (a jump's goal). */
+    printNext(want = 0) { return H.printNext((tags) => { let best = 0, bs = Infinity; tags.forEach((t, k) => { const d = Math.abs(t - want) + (t < want - 1 ? 50 : 0); if (d < bs) { bs = d; best = k; } }); return best; }); },
+    printThrough(i) { H.printAll((t) => t <= i); },
+    printAround(i) { H.printAll((t) => t >= i - 1 && t <= i + 1); },
+    get pendingPrints() { return H.pendingPrints; },
     setMood(v) { moodGoal = v; },
     jumpMood(v) { moodGoal = moodV = v; applyMood(v); },
     get mood() { return moodV; },

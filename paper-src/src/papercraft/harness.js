@@ -422,7 +422,7 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
    * walking lens eases round it when it hides the hero (default: constructions yes; cards and crosses, the trees,
    * bushes and props, no). Returns the hinge handle.
    */
-  function popup(pts, paint, { x = 0, z = 0, yaw = null, cross = false, second = null, angle = 90, sway = 0, scale = 1, node = null, height = 0, edge = 0.08, self = false, parent = null, order = null, solid = 0, level = false, wx = x, wz = z, base = 0, effects = null, holes = null, res = 1, materials = null, sight = null } = {}) {
+  function popup(pts, paint, { x = 0, z = 0, yaw = null, cross = false, second = null, angle = 90, sway = 0, scale = 1, node = null, height = 0, edge = 0.08, self = false, parent = null, order = null, solid = 0, level = false, wx = x, wz = z, base = 0, effects = null, holes = null, res = 1, materials = null, sight = null, defer = null } = {}) {
     const box = pts ? P2.bbox(pts) : { h: height };
     // pieces the lens blurs (the far rows, the big near cards) print flat and coarse: the build is ~2x faster and nothing
     // visible changes; a roaming camera (?walk, ?roam) prints everything fully
@@ -431,7 +431,12 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
     const kind = cross === true ? 'full' : cross || null;
     if (kind && !CROSS[kind]) throw new Error(`popup: cross must be true, 'full', 'half', 'half-front' or 'quarter' (got ${cross})`);
     if (yaw === null) yaw = node || parent ? 0 : autoYaw(x, z, kind, angle);
-    const card = node || (kind ? crossCard(pts, { ...opts, ...CROSS[kind], angle, second: { ...(CROSS[kind].second || {}), ...(second || {}) } }) : makeCard(pts, { ...opts, holes }));
+    // defer (a tag): print a tiny flat stand-in now and the real print later (H.printNext), so a page can start before
+    // every far piece is painted. Only plain cards (not crosses, constructions or shared prints) defer.
+    const later = defer != null && !node && !kind && !materials && paint;
+    const card = node || (kind ? crossCard(pts, { ...opts, ...CROSS[kind], angle, second: { ...(CROSS[kind].second || {}), ...(second || {}) } })
+      : makeCard(pts, later ? { ...opts, pxPerUnit: Math.min(opts.pxPerUnit, 6), effects: 0, backRes: 1, holes } : { ...opts, holes }));
+    if (later) pending.push({ tag: defer, card, make: () => makeCard(pts, { ...opts, holes }) });
     card.scale.setScalar(scale);
     const size = Math.min(1, (box.h * scale) / 12); // 0 = a tab, 1 = a page-sized flap: bigger cards rise slower
     // cards fold back (away from the camera), so a nearer card lies ON TOP of the flat stack: its fold line sits a hair
@@ -476,9 +481,26 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
   const lamp = (x, y, z, k = 1, dist = 10) => lamps.push([x, y, z, k, dist]);
   /** A group whose printed panes glow (P.glow): dim by day, lit at dusk and night. */
   const glowing = (group) => { glowers.push(group); group.traverse((o) => o.userData.setGlow?.(0.35)); };
+  /** Deferred prints: printNext(pick) prints the pending card pick(tags) chooses (default: the first queued) and puts
+   *  it on its stand-in; returns how many are left. printAll(pred) prints every pending card whose tag passes pred. */
+  const pending = [];
+  function printJob(j) {
+    const full = j.make(), m = j.card, oldGeo = m.geometry, oldMats = [].concat(m.material);
+    m.geometry = full.geometry; m.material = full.material; m.userData.card = full.userData.card; m.userData.setGlow = full.userData.setGlow;
+    oldGeo.dispose(); for (const mt of oldMats) { mt.map?.dispose?.(); mt.emissiveMap?.dispose?.(); mt.dispose(); }
+    m.userData.setGlow?.(glowLast); glowDirty = true;
+  }
+  function printNext(pick = null) {
+    if (!pending.length) return 0;
+    const k = pick ? pick(pending.map((j) => j.tag)) : 0;
+    printJob(pending.splice(k < 0 ? 0 : k, 1)[0]);
+    return pending.length;
+  }
+  function printAll(pred) { for (let k = pending.length - 1; k >= 0; k--) if (pred(pending[k].tag)) printJob(pending.splice(k, 1)[0]); }
+  let glowDirty = false, glowLast = 0.35;
 
   const H = { THREE, P2, flags, renderer, scene, camera, paper, view, target, walk, hinges, spots, bounds, frame, heroHeight, groundAt, stack, dome,
-    printGround, popup, printed, cardOpts, inFrame, inReach, walkArea, sharpAt, lamp, glowing, hero: null, heroStride: null, stepHooks: [], onStep: (fn) => H.stepHooks.push(fn), restartHooks: [], onRestart: (fn) => H.restartHooks.push(fn), heroTurn: 'yaw',
+    printGround, popup, printed, cardOpts, inFrame, inReach, walkArea, sharpAt, lamp, glowing, printNext, printAll, get pendingPrints() { return pending.length; }, hero: null, heroStride: null, stepHooks: [], onStep: (fn) => H.stepHooks.push(fn), restartHooks: [], onRestart: (fn) => H.restartHooks.push(fn), heroTurn: 'yaw',
     setHero: (h, { stride = null, turn = 'yaw', step = null, surface = null, steps = true } = {}) => { H.hero = h; H.heroStride = stride; H.heroTurn = turn; H.heroStep = step || heroHeight / 3; H.heroSurface = surface; H.heroSteps = steps; },
     cameraController: null, setCameraController: (fn) => { H.cameraController = fn; },
     musicRenderer: null, setMusicRenderer: (fn) => { H.musicRenderer = fn; },
@@ -528,10 +550,10 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
       lights.key.position.copy(lights.key.target.position).addScaledVector(_da, L.distance);
       mixCol(PAPER_LIGHT.leak.value, A.leak, B.leak, k); PAPER_LIGHT.wrap.value = lerp(A.wrap, B.wrap, k);
       const diag = flags.DIAG === 'key', glow = lerp(A.glow, B.glow, k), lamp = diag ? 0 : lerp(A.lamp, B.lamp, k);
-      if (!diag && (glow !== glowNow || glowN !== glowers.length)) {      // lit panes: only when the value or the list changed
-        if (glowN !== glowers.length) { glowSet = []; for (const gr of glowers) gr.traverse((o) => { if (o.userData.setGlow) glowSet.push(o.userData.setGlow); }); glowN = glowers.length; }
+      if (!diag && (glow !== glowNow || glowN !== glowers.length || glowDirty)) {      // lit panes: only when the value or the list changed
+        if (glowN !== glowers.length || glowDirty) { glowDirty = false; glowSet = []; for (const gr of glowers) gr.traverse((o) => { if (o.userData.setGlow) glowSet.push(o.userData.setGlow); }); glowN = glowers.length; }
         for (const fn of glowSet) fn(glow);
-        glowNow = glow;
+        glowNow = glowLast = glow;
       }
       if (!diag && (A.lamp > 0 || B.lamp > 0)) for (let i = lampLights.length; i < lamps.length; i++) {   // made once, dark: the light count then stays fixed
         const [x, y, z, kk, d] = lamps[i], P = new THREE.PointLight('#ffb070', 0, d, 1.0);
